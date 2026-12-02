@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Personal data and trained weights (SR-5.1)
+/data/faces/
+/data/voices/
+/models/
+
+# Rebuildable indexes
+/data/index/
+
+.claude/settings.local.json
+
+# Runtime records that are personal or point at ignored files
+/data/chats.json
+/data/samples.json
+/data/models.json
+/data/.journal.json
+*.tmp

@@ -1,140 +1,146 @@
 # Build plan
 
-An incremental plan for the smart bookstore. Each phase ends in something you can run and demo, so the app works after every phase. Check items off as you go. Stack and conventions are in [CLAUDE.md](CLAUDE.md).
+An incremental plan for the smart bookstore, following the Phase II Design Report (v2.0, 24 Nov 2026). Each phase ends in something you can run and demo. Check items off as you go. Stack, conventions and business rules are in [CLAUDE.md](CLAUDE.md); `UC-nn` refers to the report's use cases.
 
 **Key idea: login comes late.** Until face and voice login exist (Phases 7–8), a **dev-mode role switcher** in the sidebar lets you act as any user. Every feature can be built and tested without a camera.
 
 ---
 
 ## Phase 0: Project setup
-- [ ] `.venv`, `requirements.txt` (streamlit, ollama, numpy, rank_bm25, requests, pytest, ruff)
-- [ ] `.gitignore`: `.venv/`, `models/`, `data/faces/`, `data/voices/`, `data/index/`, `__pycache__/`
-- [ ] Folder skeleton: `core/`, `pages/`, `scripts/`, `data/`, `tests/`
-- [ ] `core/config.py` holding every threshold from the spec
-- [ ] `app.py` showing "Hello bookstore"
+- [x] `.venv`, `requirements.txt` (streamlit, ollama, numpy, rank_bm25, requests, pytest, ruff)
+- [x] `.gitignore`: `.venv/`, `models/`, `data/faces/`, `data/voices/`, `data/index/`, `__pycache__/`, personal runtime records
+- [ ] Folder skeleton: `core/`, `pages/`, `scripts/`, `data/`, `tests/` (`pages/` still missing)
+- [x] `core/config.py` holding every threshold
+- [ ] `app.py` showing "Hello bookstore", with the sidebar and purple-and-white theme
 
-**Done when:** `streamlit run app.py` opens a page and `pytest` runs (with zero tests).
+**Done when:** `streamlit run app.py` opens a page and `pytest` runs.
 
 ## Phase 1: Data layer and catalogue
-- [ ] `core/models.py`: `User`, `Book`, `Order`, `Comment` dataclasses
-- [ ] `core/store.py`: load and save JSON with atomic writes; `get_books`, `get_book`, `add_book`, `get_user`, `save_user`, etc.
-- [ ] `scripts/fetch_books.py`: pull about 100 books from Gutendex into `books.json` and `data/covers/`, map Gutenberg subjects to categories (literature, science, history…), and assign prices
-- [ ] `scripts/seed_users.py`: create one SU, two RCs and one VC with balances
-- [ ] Tests: a save/load round-trip, and checking that an interrupted save doesn't corrupt the file
+- [x] `core/models.py`: users (SU, RC, VC), books, images, orders, ratings, comments, activity, finance summary, taboo list, book lists, and chat, document, biometric and model records
+- [x] `core/store.py`: the `Store` class with the report's methods, atomic writes and all-or-nothing `commit`
+- [x] `scripts/fetch_books.py`: about 100 books from Project Gutenberg with categories, estimated dates, prices and covers
+- [x] `scripts/seed_users.py`: one SU, two RCs and one VC with balances, plus taboo words and empty lists
+- [x] Tests: round-trips, interrupted saves, commit rollback, role context
+- [ ] Run `fetch_books.py` to create `books.json` and the covers
 
 **Done when:** `books.json` has about 100 books with covers on disk.
 
-## Phase 2: Browse, keyword search and admin
+## Phase 2: Browse, keyword search and admin add-book (UC-03, UC-04, UC-09)
 - [ ] Dev-mode sidebar role switcher (VS / a chosen RC / VC / SU), stored in `st.session_state`
-- [ ] Browse page: filter by category, author and year range; a grid of covers
-- [ ] Book detail page: metadata and cover (purchase and comments come later)
-- [ ] `core/search/keyword.py`: BM25 over title, authors, subjects and description
-- [ ] SU-only "Add book" form: fields plus a cover upload, saved through `store.add_book`
-- [ ] Log each book view to `browse_log.json`
+- [ ] `core/catalog.py`: filter and sort by category, author and publication year; "No books found"
+- [ ] Browse page: grid showing cover (or placeholder), title, author, category, rating and price
+- [ ] Book page: details, description, average rating, visible comments; record the view with `Store.record_view` (`activity.json`); "Book not found" for a stale id
+- [ ] `core/search/keyword.py`: BM25 over title, author, category and description (which holds the subjects)
+- [ ] Search page with keyword input; "Enter a keyword or upload a picture" and "No matches"
+- [ ] SU-only "Add book" form: validate (required fields, price > 0, date, images), reject a duplicate title + author, save through `Store.save_book`
+- [ ] `core/search/index.py`: rebuild after adding; if it fails, keep the book and warn that search is out of date
 
 **Done when:** you can find a book by category, author, year or keyword, and the SU can add one.
 
-## Phase 3: Accounts, purchases and promotion
-- [ ] `rules.apply_purchase(user, book)`:
-  - VC 10% discount
-  - $1 fine when the price exceeds the balance (settle the open question in CLAUDE.md first)
-  - suspension when the balance goes negative
-- [ ] `rules.check_promotion(user, orders)`: an RC with more than 3 purchases or more than $200 paid becomes a VC
-- [ ] Account page: balance, deposit, order history
-- [ ] SU page: list suspended accounts; reactivate one with a deposit (balance must end up positive)
+## Phase 3: Cart, purchases, accounts and promotion (UC-06, UC-10)
+- [ ] `rules.compute_cost`: subtotal, VC 10% discount, then a $1 fine if the cost exceeds the balance
+- [ ] Checkout (`core/accounts.py`): purchase goes through even when short; negative balance suspends (reason `balance`); otherwise check promotion; save with `Store.commit`
+- [ ] `rules.check_promotion`: an RC with more than 3 purchases or more than $200 paid becomes a VC
+- [ ] Cart page: add from browse and search, remove, unit prices, quantities, subtotal, discount, total and balance; "Cart is empty"; VS is told to log in
+- [ ] Account page: balance, status, order history; deposit into your own active account only
+- [ ] SU accounts page: every user's status and suspension reason; deposit into any account; reopen (balance reason needs balance > 0, warnings reason resets warnings); disabled for active accounts
 - [ ] Block suspended users in the role switcher (later, at login)
-- [ ] Tests for every boundary: exactly $200, the 3rd vs 4th purchase, a balance of exactly 0, a VC's discounted price
+- [ ] Tests: exactly $200, 3rd vs 4th purchase, balance exactly 0, VC discounted cost fits (no fine), fine excluded from amount paid, no promotion on a suspending purchase, deposit ≤ 0, both reopen paths
 
-**Done when:** a scripted run of buying books shows the fine, the suspension and the promotion all happening.
+**Done when:** a scripted run of buying books shows the fine, suspension, reopening and promotion.
 
-## Phase 4: Ratings, comments and moderation
-- [ ] Comment form: 1–5 stars plus text; set `is_purchaser` from `orders.json`
-- [ ] `rules.moderate(text, taboo)`: replace taboo words with `*`, count them, and block the comment if there are more than 3
-- [ ] `rules.apply_warning(user)`: an RC with more than 2 warnings is suspended; a VC with more than 2 is demoted to RC
-- [ ] `rules.weighted_rating(comments)` using `PURCHASER_WEIGHT`
-- [ ] `rules.update_order_lists(book, comments)`: more than 3 ratings and an average below 2 means no-order; more than 3 and above 4 means to-order
-- [ ] SU pages: edit the taboo list; view the no-order and to-order lists
-- [ ] Tests: case-insensitive matching, punctuation next to taboo words, exactly 3 vs 4 taboo words
+## Phase 4: Ratings, comments, moderation and reports (UC-07, UC-08, UC-11)
+- [ ] Rating and comment form: 1–5 stars plus optional text; `is_purchaser` from orders
+- [ ] Weighted average using `PURCHASER_WEIGHT`
+- [ ] `rules.classify_book`: more than 3 ratings and average below 2 is no-order, above 4 is to-order; update lists after each rating
+- [ ] Taboo filter: ignore case; up to 3 words masked with `*` per letter; more than 3 blocks the comment (rating still saved)
+- [ ] Warnings: RC/VC author gets 1, VS gets none; more than 2 suspends an RC (reason `warnings`) or demotes a VC and resets warnings, purchase count and amount paid
+- [ ] SU taboo page: add and remove words; ignore empty or duplicate additions with a message
+- [ ] SU reports page: no-order and to-order lists, total sales, order count, fines; access denied for others
+- [ ] Tests: punctuation next to taboo words, 3 vs 4 taboo words, 2 vs 3 warnings, 3 vs 4 ratings, average exactly 2 and 4, VS author
 
 **Done when:** posting rude comments censors them, then blocks them, then suspends or demotes the author, and the book lists update.
 
-## Phase 5: Home page top 3
-- [ ] SU/VS: the top 3 by purchases plus views (pick a simple score, e.g. `3*purchases + views`)
-- [ ] RC/VC: personalized; score unseen books by how well they match the categories and authors in the user's history
-- [ ] Fallback to the popular top 3 for users with no history
+## Phase 5: Home page top 3 (UC-02)
+- [ ] VS/SU: the 3 books with the most views + purchases (`Store.popular_books`)
+- [ ] RC/VC: score unseen books by same-category count + same-author count from their views and orders
+- [ ] Fill empty slots from popular books; note when the catalogue has fewer than 3; fall back and log if history is unreadable
+- [ ] Welcome message, membership status and balance for customers; cards link to the book page
 
 **Done when:** switching roles on the home page shows different top-3 lists.
 
-## Phase 6: Chat with an LLM and RAG
-- [ ] `core/chat/llm.py`: Ollama wrapper with a timeout and a friendly error if Ollama isn't running
+## Phase 6: Chat with an LLM and RAG (UC-05)
+- [ ] `core/chat/llm.py`: generate and embed through Ollama, with a timeout and "The assistant is unavailable right now"
 - [ ] Write `data/rag/*.txt`: store hours, location, policies (fines, VIP, moderation), team bios, FAQ
-- [ ] `core/chat/rag.py`: chunk the docs, embed them with `nomic-embed-text`, save to `data/index/rag_*.npy`, and retrieve the top-k
+- [ ] Register the documents with a `min_role`, including at least one VC-only document (VIP perks)
+- [ ] `core/chat/rag.py`: chunk the documents, embed with `nomic-embed-text`, save vectors under `data/index/`, retrieve the top k; add to the index rebuild
 - [ ] `core/vector_index.py`: `search(query_vec, k)` with NumPy cosine similarity
-- [ ] `core/chat/router.py`:
-  1. Role gating: build the context each role is allowed to see (VS < RC < VC < SU)
-  2. If the top RAG score is at least `RAG_THRESHOLD`, answer from the docs and add "(answered via RAG)"
-  3. Otherwise ask the LLM and add "(answered by the LLM)"
-- [ ] SU-only finance context: revenue, fines, orders and balances computed in code and given to the LLM
-- [ ] Chat page with `st.chat_input` and `st.chat_message`
-- [ ] Tune `RAG_THRESHOLD` against about 10 questions that should use RAG and about 10 that shouldn't
+- [ ] `core/chat/router.py`: build the prompt from `Store.load_context`; use the chunks if the top score is at least `RAG_THRESHOLD`; label the answer; save it with `Store.save_chat`
+- [ ] Chat page with `st.chat_input`, `st.chat_message` and suggested prompts
+- [ ] Tests: finance figures only in the SU context; an RC never gets another user's data; a VC's context includes everything an RC's would, plus the VC-only documents
+- [ ] Tune `RAG_THRESHOLD` against about 10 questions that should use RAG and 10 that shouldn't
 
-**Done when:** "What are your store hours?" is answered via RAG, "Who wrote Hamlet?" goes to the LLM, and only the SU gets the finance report.
+**Done when:** "What are your store hours?" is answered via RAG, "Who wrote Hamlet?" goes to the LLM, and only the SU gets finance figures.
 
-## Phase 7: Face login
-- [ ] Enrollment page: capture about 30 shots per user with `st.camera_input` into `data/faces/<user_id>/`
-- [ ] `scripts/train_face.py`: YOLO face detection, crop the faces, train `yolo11n-cls`, save to `models/face.pt`
-- [ ] `core/auth/face.py`: return `predict(image) -> (user_id, confidence)` and reject anything below `FACE_MIN_CONF`
-- [ ] Login page: take a photo, log the user in, and refuse suspended accounts
-- [ ] Keep the dev switcher behind a `DEV_MODE` flag in config
+## Phase 7: Registration and face login (UC-13, UC-01)
+- [ ] Registration page: name and unused user id; capture `N` face images with `st.camera_input`; ask to recapture if too few are usable
+- [ ] `scripts/train_face.py` and `core/auth/trainer.py`: YOLO detection, crops, train `yolo11n-cls`, save to `models/face.pt`
+- [ ] `core/auth/face.py`: `predict(image) -> (user_id, confidence)`; "No face detected, try again"
+- [ ] `core/auth/service.py`: register (remove samples and create no account if retraining fails) and log in (`FACE_THRESHOLD`, refuse suspended accounts)
+- [ ] Login page, logout, "continue as visitor" and a link to registration
+- [ ] Enroll the SU and seeded accounts; keep the dev switcher behind a `DEV_MODE` flag in config
 
-**Done when:** each team member can log in with their face, and a stranger is rejected.
+**Done when:** each team member can register and log in with their face, and a stranger is rejected.
 
-## Phase 8: Voice login
-- [ ] Enrollment: record about 10 clips of 3 seconds each per user with `st.audio_input` into `data/voices/<user_id>/`
-- [ ] `scripts/train_voice.py`: MFCC means and standard deviations from librosa, an SVM with probabilities, saved to `models/voice.pkl`
-- [ ] `core/auth/voice.py`: `predict(audio) -> (user_id, confidence)`
-- [ ] Login page: choose face, voice, or both (both means the two predictions must agree)
+## Phase 8: Voice login (UC-01, UC-13)
+- [ ] Add voice to registration: record `N` clips with `st.audio_input`
+- [ ] `scripts/train_voice.py`: MFCC features from librosa, an SVM with probabilities, saved to `models/voice.pkl`; add to the trainer
+- [ ] `core/auth/voice.py`: `predict(clip) -> (user_id, confidence)`; reject silent or too-short clips
+- [ ] Login page: face, voice or both; apply `VOICE_THRESHOLD`; with both, the user ids must match
 
 **Done when:** voice login works for every enrolled user.
 
-## Phase 9: Search by picture
-- [ ] Extract or collect a few internal figures for some books into `data/figures/<book_id>/`
-- [ ] `scripts/build_index.py`: CLIP-embed every cover and figure into `clip_vectors.npy` and `clip_ids.json`
-- [ ] `core/search/image.py`: embed the uploaded image and return the nearest books
-- [ ] Search page: upload a photo, optionally combined with keywords (merge the two rankings)
-- [ ] Re-index when the SU adds a book
+## Phase 9: Search by picture (UC-04)
+- [ ] Extract or collect internal figures for some books into `data/figures/<book_id>/`
+- [ ] `scripts/build_index.py`: embed every cover and figure with CLIP and save with `Store.save_vectors`; also rebuild the RAG vectors
+- [ ] `core/search/image.py`: embed the upload and return the nearest books; "Could not read image"; advise running the script if the index is missing
+- [ ] `core/search/combine.py`: merge keyword and picture scores; keyword, picture and combined modes on the search page
 
 **Done when:** a phone photo of a cover finds the right book.
 
-## Phase 10: Creative feature (up to a 10% bonus)
-Pick one and record the choice in CLAUDE.md.
-- [ ] **Reading buddy:** RAG over a book's full text ("What happens in chapter 3?")
-- [ ] **Mood recommender:** "I want something dark and short" in chat returns matching books
-- [ ] **Voice shopping:** speak a search or command; transcribe it with a local Whisper model
-- [ ] **Smart summaries:** LLM-written blurbs and "readers also liked"
+## Phase 10: Creative feature (UC-12, up to a 10% bonus)
+- [ ] Choose one, decide which roles may use it, record it in CLAUDE.md and fill in UC-12 and `CreativeFeature.run`
+  - **Reading buddy:** RAG over a book's full text ("What happens in chapter 3?")
+  - **Mood recommender:** "I want something dark and short" in chat returns matching books
+  - **Voice shopping:** speak a search or command; transcribe it with a local Whisper model
+  - **Smart summaries:** LLM-written blurbs and "readers also liked"
+- [ ] Build it, with "access denied" and a readable error when its model is unavailable
 
 ## Phase 11: Polish and demo
-- [ ] An end-to-end demo script that walks through every spec feature in order
-- [ ] Clear errors when Ollama, the camera or the models are missing
-- [ ] Final README: setup, how to enroll, how to run the demo
-- [ ] Re-read the spec line by line and tick off every requirement
+- [ ] An end-to-end demo script that walks through every use case
+- [ ] Clear errors when Ollama, the camera, the microphone, the models or the indexes are missing
+- [ ] Final README: setup, how to register, how to run the demo
+- [ ] Re-read the spec, SRS and design report and tick off every requirement
 
 ---
 
 ## Spec coverage checklist
-| Spec item | Phase |
-|---|---|
-| 4 user types and privileges | 2, 3 |
-| Top-3 home page | 5 |
-| Chat box tiered by role, SU finance | 6 |
-| Face and/or voice login | 7, 8 |
-| SU GUI to add books | 2 |
-| Browse by category, author, time | 2 |
-| Keyword search | 2 |
-| Search by picture | 9 |
-| Balance, $1 fine, suspension, SU reopen | 3 |
-| Ratings, purchaser weight, no-order and to-order lists | 4 |
-| Taboo words, blocking, warnings, suspension and demotion | 4 |
-| VIP promotion and 10% discount | 3 |
-| RAG with local files, labelled source | 6 |
-| Creative feature | 10 |
+| Spec item | Use case | Phase |
+|---|---|---|
+| 4 user types and privileges | all | 2, 3 |
+| Face and/or voice login, logout | UC-01 | 7, 8 |
+| Top-3 home page | UC-02 | 5 |
+| Browse by category, author, time | UC-03 | 2 |
+| Keyword search | UC-04 | 2 |
+| Search by picture, combined search | UC-04 | 9 |
+| Chat tiered by role, SU finance | UC-05 | 6 |
+| RAG with local files, labelled source | UC-05 | 6 |
+| Cart, balance, $1 fine, suspension | UC-06 | 3 |
+| VIP promotion and 10% discount | UC-06 | 3 |
+| Ratings and purchaser weight | UC-07 | 4 |
+| Taboo words, blocking, warnings, demotion | UC-08 | 4 |
+| SU GUI to add books | UC-09 | 2 |
+| Deposits and SU reopening accounts | UC-10 | 3 |
+| No-order and to-order lists, finance report | UC-11 | 4 |
+| Creative feature | UC-12 | 10 |
+| Registration and enrollment | UC-13 | 7, 8 |
