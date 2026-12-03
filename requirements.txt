@@ -1,0 +1,7 @@
+streamlit
+ollama
+numpy
+rank_bm25
+requests
+pytest
+ruff

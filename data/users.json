@@ -1,0 +1,40 @@
+[
+  {
+    "user_id": "su1",
+    "name": "Store Manager",
+    "role": "SU"
+  },
+  {
+    "user_id": "rc1",
+    "name": "Demo Customer One",
+    "balance": 100.0,
+    "warnings": 0,
+    "purchase_count": 0,
+    "amount_paid": 0.0,
+    "status": "active",
+    "suspend_reason": null,
+    "role": "RC"
+  },
+  {
+    "user_id": "rc2",
+    "name": "Demo Customer Two",
+    "balance": 20.0,
+    "warnings": 0,
+    "purchase_count": 0,
+    "amount_paid": 0.0,
+    "status": "active",
+    "suspend_reason": null,
+    "role": "RC"
+  },
+  {
+    "user_id": "vc1",
+    "name": "Demo VIP",
+    "balance": 250.0,
+    "warnings": 0,
+    "purchase_count": 0,
+    "amount_paid": 0.0,
+    "status": "active",
+    "suspend_reason": null,
+    "role": "VC"
+  }
+]
