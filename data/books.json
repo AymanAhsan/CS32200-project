@@ -1,0 +1,1002 @@
+[
+  {
+    "book_id": "gb1342",
+    "title": "Pride and Prejudice",
+    "author": "Jane Austen",
+    "category": "literature",
+    "pub_date": "1815-01-01",
+    "description": "England -- Fiction; Young women -- Fiction; Love stories; Sisters -- Fiction; Domestic fiction; Courtship -- Fiction; Social classes -- Fiction",
+    "price": 19.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb84",
+    "title": "Frankenstein; or, The modern Prometheus",
+    "author": "Mary Wollstonecraft Shelley",
+    "category": "science fiction",
+    "pub_date": "1837-01-01",
+    "description": "Science fiction; Horror tales; Gothic fiction; Scientists -- Fiction; Monsters -- Fiction; Frankenstein, Victor (Fictitious character) -- Fiction; Frankenstein's monster (Fictitious character) -- Fiction",
+    "price": 13.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb11",
+    "title": "Alice's Adventures in Wonderland",
+    "author": "Lewis Carroll",
+    "category": "children",
+    "pub_date": "1872-01-01",
+    "description": "Fantasy fiction; Children's stories; Imaginary places -- Juvenile fiction; Alice (Fictitious character from Carroll) -- Juvenile fiction",
+    "price": 22.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb1661",
+    "title": "The Adventures of Sherlock Holmes",
+    "author": "Arthur Conan Doyle",
+    "category": "mystery",
+    "pub_date": "1899-01-01",
+    "description": "Holmes, Sherlock (Fictitious character) -- Fiction; Private investigators -- England -- Fiction; Detective and mystery stories, English",
+    "price": 12.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb2701",
+    "title": "Moby Dick; Or, The Whale",
+    "author": "Herman Melville",
+    "category": "literature",
+    "pub_date": "1859-01-01",
+    "description": "Whaling -- Fiction; Sea stories; Psychological fiction; Ship captains -- Fiction; Adventure stories; Mentally ill -- Fiction; Ahab, Captain (Fictitious character) -- Fiction; Whales -- Fiction; Whaling ships -- Fiction",
+    "price": 12.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb98",
+    "title": "A Tale of Two Cities",
+    "author": "Charles Dickens",
+    "category": "history",
+    "pub_date": "1852-01-01",
+    "description": "Historical fiction; France -- History -- Revolution, 1789-1799 -- Fiction; London (England) -- History -- 18th century -- Fiction; War stories; Executions and executioners -- Fiction; French -- England -- London -- Fiction; Lookalikes -- Fiction; British -- France -- Paris -- Fiction; Paris (France) -- History -- 1789-1799 -- Fiction",
+    "price": 11.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb174",
+    "title": "The Picture of Dorian Gray",
+    "author": "Oscar Wilde",
+    "category": "philosophy",
+    "pub_date": "1894-01-01",
+    "description": "Didactic fiction; Supernatural -- Fiction; Conduct of life -- Fiction; Portraits -- Fiction; Great Britain -- History -- Victoria, 1837-1901 -- Fiction; London (England) -- History -- 1800-1950 -- Fiction; Appearance (Philosophy) -- Fiction; Paranormal fiction",
+    "price": 23.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb345",
+    "title": "Dracula",
+    "author": "Bram Stoker",
+    "category": "mystery",
+    "pub_date": "1887-01-01",
+    "description": "Horror tales; Epistolary fiction; Gothic fiction; Vampires -- Fiction; Dracula, Count (Fictitious character) -- Fiction; Transylvania (Romania) -- Fiction; Whitby (England) -- Fiction",
+    "price": 20.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb1400",
+    "title": "Great Expectations",
+    "author": "Charles Dickens",
+    "category": "literature",
+    "pub_date": "1852-01-01",
+    "description": "Orphans -- Fiction; England -- Fiction; Revenge -- Fiction; Bildungsromans; Young men -- Fiction; Man-woman relationships -- Fiction; Ex-convicts -- Fiction; Benefactors -- Fiction",
+    "price": 5.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb76",
+    "title": "Adventures of Huckleberry Finn",
+    "author": "Mark Twain",
+    "category": "children",
+    "pub_date": "1875-01-01",
+    "description": "Humorous stories; Bildungsromans; Boys -- Fiction; Male friendship -- Fiction; Adventure stories; Missouri -- Fiction; Race relations -- Fiction; Runaway children -- Fiction; Finn, Huckleberry (Fictitious character) -- Fiction; Fugitive slaves -- Fiction; Mississippi River -- Fiction",
+    "price": 17.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb74",
+    "title": "The Adventures of Tom Sawyer, Complete",
+    "author": "Mark Twain",
+    "category": "children",
+    "pub_date": "1875-01-01",
+    "description": "Humorous stories; Bildungsromans; Boys -- Fiction; Male friendship -- Fiction; Adventure stories; Missouri -- Fiction; Sawyer, Tom (Fictitious character) -- Fiction; Child witnesses -- Fiction; Runaway children -- Fiction; Mississippi River Valley -- Fiction",
+    "price": 23.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb64317",
+    "title": "The Great Gatsby",
+    "author": "F. Scott Fitzgerald",
+    "category": "literature",
+    "pub_date": "1936-01-01",
+    "description": "Psychological fiction; First loves -- Fiction; Married women -- Fiction; Rich people -- Fiction; Long Island (N.Y.) -- Fiction",
+    "price": 24.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb5200",
+    "title": "Metamorphosis",
+    "author": "Franz Kafka",
+    "category": "literature",
+    "pub_date": "1923-01-01",
+    "description": "Psychological fiction; Metamorphosis -- Fiction",
+    "price": 5.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb2542",
+    "title": "A Doll's House : a play",
+    "author": "Henrik Ibsen",
+    "category": "drama",
+    "pub_date": "1868-01-01",
+    "description": "Marriage -- Drama; Man-woman relationships -- Drama; Norwegian drama -- Translations into English; Wives -- Drama",
+    "price": 19.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb1232",
+    "title": "The Prince",
+    "author": "Niccolò Machiavelli",
+    "category": "philosophy",
+    "pub_date": "1509-01-01",
+    "description": "State, The -- Early works to 1800; Political science -- Philosophy -- Early works to 1800; Political ethics -- Early works to 1800",
+    "price": 9.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb4300",
+    "title": "Ulysses",
+    "author": "James Joyce",
+    "category": "literature",
+    "pub_date": "1922-01-01",
+    "description": "City and town life -- Fiction; Psychological fiction; Domestic fiction; Married people -- Fiction; Male friendship -- Fiction; Dublin (Ireland) -- Fiction; Epic literature; Artists -- Fiction; Jewish men -- Fiction; Alienation (Social psychology) -- Fiction",
+    "price": 5.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb1080",
+    "title": "A Modest Proposal For preventing the children of poor people in Ireland, from being a burden on their parents or country, and for making them beneficial to the publick",
+    "author": "Jonathan Swift",
+    "category": "literature",
+    "pub_date": "1707-01-01",
+    "description": "Political satire, English; Religious satire, English; Ireland -- Politics and government -- 18th century -- Humor",
+    "price": 5.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb844",
+    "title": "The Importance of Being Earnest: A Trivial Comedy for Serious People",
+    "author": "Oscar Wilde",
+    "category": "drama",
+    "pub_date": "1894-01-01",
+    "description": "Comedy plays; England -- Drama; Identity (Psychology) -- Drama; Foundlings -- Drama",
+    "price": 13.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb1952",
+    "title": "The Yellow Wallpaper",
+    "author": "Charlotte Perkins Gilman",
+    "category": "literature",
+    "pub_date": "1900-01-01",
+    "description": "Psychological fiction; Mentally ill women -- Fiction; Feminist fiction; Married women -- Psychology -- Fiction; Sex role -- Fiction",
+    "price": 9.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb158",
+    "title": "Emma",
+    "author": "Jane Austen",
+    "category": "literature",
+    "pub_date": "1815-01-01",
+    "description": "Humorous stories; England -- Fiction; Young women -- Fiction; Love stories; Fathers and daughters -- Fiction; Bildungsromans; Mate selection -- Fiction; Female friendship -- Fiction",
+    "price": 11.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb161",
+    "title": "Sense and Sensibility",
+    "author": "Jane Austen",
+    "category": "literature",
+    "pub_date": "1815-01-01",
+    "description": "England -- Social life and customs -- 19th century -- Fiction; Inheritance and succession -- Fiction; England -- Fiction; Young women -- Fiction; Love stories; Sisters -- Fiction; Domestic fiction; Mate selection -- Fiction; Social classes -- Fiction; Gentry -- England -- Fiction; Regency fiction",
+    "price": 12.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb105",
+    "title": "Persuasion",
+    "author": "Jane Austen",
+    "category": "literature",
+    "pub_date": "1815-01-01",
+    "description": "England -- Social life and customs -- 19th century -- Fiction; Psychological fiction; Young women -- Fiction; Motherless families -- Fiction; Rejection (Psychology) -- Fiction; First loves -- Fiction; Dysfunctional families -- Fiction; Ship captains -- Fiction; Love stories; Regency fiction",
+    "price": 20.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb121",
+    "title": "Northanger Abbey",
+    "author": "Jane Austen",
+    "category": "literature",
+    "pub_date": "1815-01-01",
+    "description": "England -- Social life and customs -- 19th century -- Fiction; Satire; England -- Fiction; Young women -- Fiction; Love stories; Gothic fiction; Horror tales -- Appreciation -- Fiction; Books and reading -- Fiction; Gentry -- England -- Fiction; Marriage -- Economic aspects -- Fiction",
+    "price": 12.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb141",
+    "title": "Mansfield Park",
+    "author": "Jane Austen",
+    "category": "children",
+    "pub_date": "1815-01-01",
+    "description": "England -- Fiction; Young women -- Fiction; Love stories; Domestic fiction; Country homes -- Fiction; Adoptees -- Fiction; Children of the rich -- Fiction; Cousins -- Fiction; Uncles -- Fiction",
+    "price": 12.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb768",
+    "title": "Wuthering Heights",
+    "author": "Emily Brontë",
+    "category": "literature",
+    "pub_date": "1848-01-01",
+    "description": "Revenge -- Fiction; Psychological fiction; Rejection (Psychology) -- Fiction; Love stories; Domestic fiction; Yorkshire (England) -- Fiction; Foundlings -- Fiction; Rural families -- Fiction; Heathcliff (Fictitious character : Brontë) -- Fiction; Triangles (Interpersonal relations) -- Fiction",
+    "price": 21.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb1260",
+    "title": "Jane Eyre: An Autobiography",
+    "author": "Charlotte Brontë",
+    "category": "literature",
+    "pub_date": "1855-01-01",
+    "description": "Orphans -- Fiction; England -- Fiction; Young women -- Fiction; Love stories; Governesses -- Fiction; Fathers and daughters -- Fiction; Mentally ill women -- Fiction; Charity-schools -- Fiction; Married people -- Fiction; Country homes -- Fiction; Bildungsromans",
+    "price": 5.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb730",
+    "title": "Oliver Twist",
+    "author": "Charles Dickens",
+    "category": "literature",
+    "pub_date": "1852-01-01",
+    "description": "Orphans -- Fiction; London (England) -- Fiction; Bildungsromans; Boys -- Fiction; Criminals -- Fiction; Kidnapping victims -- Fiction",
+    "price": 15.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb766",
+    "title": "David Copperfield",
+    "author": "Charles Dickens",
+    "category": "literature",
+    "pub_date": "1852-01-01",
+    "description": "Orphans -- Fiction; Autobiographical fiction; England -- Fiction; Bildungsromans; Young men -- Fiction; Boys -- Fiction; Stepfathers -- Fiction; Child labor -- Fiction",
+    "price": 7.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb1023",
+    "title": "Bleak House",
+    "author": "Charles Dickens",
+    "category": "children",
+    "pub_date": "1852-01-01",
+    "description": "London (England) -- Fiction; Inheritance and succession -- Fiction; Young women -- Fiction; Domestic fiction; Bildungsromans; Guardian and ward -- Fiction; Illegitimate children -- Fiction; Legal stories",
+    "price": 6.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb580",
+    "title": "The Pickwick Papers",
+    "author": "Charles Dickens",
+    "category": "literature",
+    "pub_date": "1852-01-01",
+    "description": "Humorous stories; England -- Fiction; Men -- Societies and clubs -- Fiction; Male friendship -- Fiction",
+    "price": 5.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb967",
+    "title": "Nicholas Nickleby",
+    "author": "Charles Dickens",
+    "category": "literature",
+    "pub_date": "1852-01-01",
+    "description": "Boarding schools -- Fiction; England -- Social life and customs -- 19th century -- Fiction; England -- Fiction; Bildungsromans; Young men -- Fiction; Theatrical companies -- Fiction; Poor families -- Fiction; Picaresque literature",
+    "price": 14.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb46",
+    "title": "A Christmas Carol in Prose; Being a Ghost Story of Christmas",
+    "author": "Charles Dickens",
+    "category": "children",
+    "pub_date": "1852-01-01",
+    "description": "Christmas stories; London (England) -- Fiction; Poor families -- Fiction; Ghost stories; Misers -- Fiction; Sick children -- Fiction; Scrooge, Ebenezer (Fictitious character) -- Fiction",
+    "price": 7.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb219",
+    "title": "Heart of Darkness",
+    "author": "Joseph Conrad",
+    "category": "literature",
+    "pub_date": "1897-01-01",
+    "description": "Africa -- Fiction; Europeans -- Africa -- Fiction; Trading posts -- Fiction; Degeneration -- Fiction; Imperialism -- Fiction; Psychological fiction",
+    "price": 18.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb43",
+    "title": "The strange case of Dr. Jekyll and Mr. Hyde",
+    "author": "Robert Louis Stevenson",
+    "category": "science fiction",
+    "pub_date": "1890-01-01",
+    "description": "Science fiction; Horror tales; London (England) -- Fiction; Physicians -- Fiction; Psychological fiction; Self-experimentation in medicine -- Fiction; Multiple personality -- Fiction",
+    "price": 6.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb120",
+    "title": "Treasure Island",
+    "author": "Robert Louis Stevenson",
+    "category": "children",
+    "pub_date": "1890-01-01",
+    "description": "Sea stories; Pirates -- Fiction; Treasure troves -- Fiction; Treasure Island (Imaginary place) -- Fiction",
+    "price": 5.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb421",
+    "title": "Kidnapped",
+    "author": "Robert Louis Stevenson",
+    "category": "history",
+    "pub_date": "1890-01-01",
+    "description": "Historical fiction; Scotland -- History -- 18th century -- Fiction; Adventure and adventurers -- Fiction; Kidnapping -- Fiction",
+    "price": 12.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb35",
+    "title": "The Time Machine",
+    "author": "H. G. Wells",
+    "category": "science fiction",
+    "pub_date": "1906-01-01",
+    "description": "Science fiction; Time travel -- Fiction; Dystopias -- Fiction",
+    "price": 10.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb36",
+    "title": "The war of the worlds",
+    "author": "H. G. Wells",
+    "category": "science fiction",
+    "pub_date": "1906-01-01",
+    "description": "Science fiction; War stories; Martians -- Fiction; Mars (Planet) -- Fiction; Space warfare -- Fiction; Imaginary wars and battles -- Fiction; Life on other planets -- Fiction",
+    "price": 17.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb5230",
+    "title": "The Invisible Man: A Grotesque Romance",
+    "author": "H. G. Wells",
+    "category": "science fiction",
+    "pub_date": "1906-01-01",
+    "description": "Science fiction; Psychological fiction; Scientists -- Fiction; Mentally ill -- Fiction",
+    "price": 15.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb159",
+    "title": "The island of Doctor Moreau",
+    "author": "H. G. Wells",
+    "category": "science fiction",
+    "pub_date": "1906-01-01",
+    "description": "Science fiction; Shipwreck survival -- Fiction; Animal experimentation -- Fiction; Islands -- Fiction; Science -- Ethics -- Fiction",
+    "price": 18.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb164",
+    "title": "Twenty Thousand Leagues under the Sea",
+    "author": "Jules Verne",
+    "category": "science fiction",
+    "pub_date": "1868-01-01",
+    "description": "Science fiction; Submarines (Ships) -- Fiction; Sea stories; Adventure stories; Underwater exploration -- Fiction",
+    "price": 13.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb103",
+    "title": "Around the World in Eighty Days",
+    "author": "Jules Verne",
+    "category": "literature",
+    "pub_date": "1868-01-01",
+    "description": "Adventure stories; Voyages around the world -- Fiction",
+    "price": 6.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb1268",
+    "title": "The Mysterious Island",
+    "author": "Jules Verne",
+    "category": "science fiction",
+    "pub_date": "1868-01-01",
+    "description": "Science fiction; Adventure stories; Castaways -- Fiction; Islands of the Pacific -- Fiction",
+    "price": 21.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb1257",
+    "title": "The three musketeers",
+    "author": "Alexandre Dumas",
+    "category": "history",
+    "pub_date": "1842-01-01",
+    "description": "Historical fiction; France -- History -- Louis XIII, 1610-1643 -- Fiction; Adventure and adventurers -- Fiction; Swordsmen -- Fiction",
+    "price": 24.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb1184",
+    "title": "The Count of Monte Cristo",
+    "author": "Alexandre Dumas",
+    "category": "history",
+    "pub_date": "1842-01-01",
+    "description": "Historical fiction; Revenge -- Fiction; Adventure stories; Prisoners -- Fiction; France -- History -- 19th century -- Fiction; Pirates -- Fiction; Dantès, Edmond (Fictitious character) -- Fiction",
+    "price": 13.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb135",
+    "title": "Les Misérables",
+    "author": "Victor Hugo",
+    "category": "literature",
+    "pub_date": "1842-01-01",
+    "description": "Historical fiction; Orphans -- Fiction; Paris (France) -- Fiction; Epic literature; Ex-convicts -- Fiction",
+    "price": 10.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb2413",
+    "title": "Madame Bovary",
+    "author": "Gustave Flaubert",
+    "category": "literature",
+    "pub_date": "1861-01-01",
+    "description": "Adultery -- Fiction; Domestic fiction; Married women -- Fiction; France -- Fiction; Middle class -- Fiction; Physicians' spouses -- Fiction; Suicide victims -- Fiction",
+    "price": 16.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb2600",
+    "title": "War and Peace",
+    "author": "Leo, graf Tolstoy",
+    "category": "history",
+    "pub_date": "1868-01-01",
+    "description": "Historical fiction; War stories; Napoleonic Wars, 1800-1815 -- Campaigns -- Russia -- Fiction; Russia -- History -- Alexander I, 1801-1825 -- Fiction; Aristocracy (Social class) -- Russia -- Fiction",
+    "price": 5.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb1399",
+    "title": "Anna Karenina",
+    "author": "Leo, graf Tolstoy",
+    "category": "literature",
+    "pub_date": "1868-01-01",
+    "description": "Adultery -- Fiction; Didactic fiction; Love stories; Married women -- Fiction; Russia -- Fiction",
+    "price": 18.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb2554",
+    "title": "Crime and Punishment",
+    "author": "Fyodor Dostoyevsky",
+    "category": "mystery",
+    "pub_date": "1861-01-01",
+    "description": "Detective and mystery stories; Psychological fiction; Saint Petersburg (Russia) -- Fiction; Murder -- Fiction; Crime -- Psychological aspects -- Fiction",
+    "price": 23.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb28054",
+    "title": "The Brothers Karamazov",
+    "author": "Fyodor Dostoyevsky",
+    "category": "literature",
+    "pub_date": "1861-01-01",
+    "description": "Didactic fiction; Fathers and sons -- Fiction; Russia -- Social life and customs -- 1533-1917 -- Fiction; Brothers -- Fiction",
+    "price": 23.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb600",
+    "title": "Notes from the Underground",
+    "author": "Fyodor Dostoyevsky",
+    "category": "history",
+    "pub_date": "1861-01-01",
+    "description": "Political fiction; Russia -- History -- 1801-1917 -- Fiction; Russia -- Officials and employees -- Fiction",
+    "price": 5.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb2638",
+    "title": "The Idiot",
+    "author": "Fyodor Dostoyevsky",
+    "category": "literature",
+    "pub_date": "1861-01-01",
+    "description": "Historical fiction; Russia -- Social conditions -- 1801-1917 -- Fiction",
+    "price": 11.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb1497",
+    "title": "The Republic",
+    "author": "Plato",
+    "category": "science",
+    "pub_date": null,
+    "description": "Classical literature; Political science -- Early works to 1800; Utopias -- Early works to 1800; Justice -- Early works to 1800",
+    "price": 24.99,
+    "pub_date_estimated": false
+  },
+  {
+    "book_id": "gb1998",
+    "title": "Thus Spake Zarathustra: A Book for All and None",
+    "author": "Friedrich Wilhelm Nietzsche",
+    "category": "philosophy",
+    "pub_date": "1884-01-01",
+    "description": "Superman (Philosophical concept); Philosophy, German",
+    "price": 11.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb4363",
+    "title": "Beyond Good and Evil",
+    "author": "Friedrich Wilhelm Nietzsche",
+    "category": "philosophy",
+    "pub_date": "1884-01-01",
+    "description": "Ethics; Philosophy, German",
+    "price": 6.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb2680",
+    "title": "Meditations",
+    "author": "Emperor of Rome Marcus Aurelius",
+    "category": "philosophy",
+    "pub_date": "0161-01-01",
+    "description": "Stoics; Ethics; Life",
+    "price": 5.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb1656",
+    "title": "Apology",
+    "author": "Plato",
+    "category": "philosophy",
+    "pub_date": null,
+    "description": "Classical literature; Socrates, 470 BC-399 BC; Philosophy, Ancient",
+    "price": 17.99,
+    "pub_date_estimated": false
+  },
+  {
+    "book_id": "gb996",
+    "title": "Don Quixote",
+    "author": "Miguel de Cervantes Saavedra",
+    "category": "literature",
+    "pub_date": "1587-01-01",
+    "description": "Spain -- Social life and customs -- 16th century -- Fiction; Knights and knighthood -- Spain -- Fiction; Picaresque literature; Romances",
+    "price": 17.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb829",
+    "title": "Gulliver's Travels into Several Remote Nations of the World",
+    "author": "Jonathan Swift",
+    "category": "science",
+    "pub_date": "1707-01-01",
+    "description": "Fantasy fiction; Satire; Travelers -- Fiction; Gulliver, Lemuel (Fictitious character) -- Fiction; Voyages, Imaginary -- Early works to 1800",
+    "price": 8.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb8800",
+    "title": "The divine comedy",
+    "author": "Dante Alighieri",
+    "category": "poetry",
+    "pub_date": "1305-01-01",
+    "description": "Epic poetry, Italian -- Translations into English; Italian poetry -- To 1400 -- Translations into English",
+    "price": 5.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb1727",
+    "title": "The Odyssey Rendered into English prose for the use of those who cannot read the original",
+    "author": "Homer",
+    "category": "poetry",
+    "pub_date": null,
+    "description": "Homer -- Translations into English; Epic poetry, Greek -- Translations into English; Odysseus, King of Ithaca (Mythological character)",
+    "price": 14.99,
+    "pub_date_estimated": false
+  },
+  {
+    "book_id": "gb6130",
+    "title": "The Iliad",
+    "author": "Homer",
+    "category": "poetry",
+    "pub_date": null,
+    "description": "Classical literature; Epic poetry, Greek -- Translations into English; Achilles (Mythological character) -- Poetry; Trojan War -- Poetry",
+    "price": 15.99,
+    "pub_date_estimated": false
+  },
+  {
+    "book_id": "gb16328",
+    "title": "Beowulf: An Anglo-Saxon Epic Poem",
+    "author": "J. Lesslie Hall",
+    "category": "poetry",
+    "pub_date": "1896-01-01",
+    "description": "Epic poetry, English (Old); Monsters -- Poetry; Dragons -- Poetry",
+    "price": 21.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb1524",
+    "title": "Hamlet",
+    "author": "William Shakespeare",
+    "category": "drama",
+    "pub_date": "1604-01-01",
+    "description": "Tragedies (Drama); Hamlet (Legendary character) -- Drama; Kings and rulers -- Succession -- Drama; Murder victims' families -- Drama; Fathers -- Death -- Drama; Revenge -- Drama; Princes -- Drama; Denmark -- Drama",
+    "price": 13.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb1533",
+    "title": "Macbeth",
+    "author": "William Shakespeare",
+    "category": "drama",
+    "pub_date": "1604-01-01",
+    "description": "Tragedies (Drama); Regicides -- Drama; Macbeth, King of Scotland, active 11th century -- Drama; Scotland -- Kings and rulers -- Drama",
+    "price": 16.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb1041",
+    "title": "Shakespeare's Sonnets",
+    "author": "William Shakespeare",
+    "category": "poetry",
+    "pub_date": "1604-01-01",
+    "description": "English poetry; Sonnets, English",
+    "price": 12.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb1514",
+    "title": "A Midsummer Night's Dream",
+    "author": "William Shakespeare",
+    "category": "drama",
+    "pub_date": "1604-01-01",
+    "description": "Comedy plays; Courtship -- Drama; Athens (Greece) -- Drama; Fairy plays",
+    "price": 23.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb100",
+    "title": "The Complete Works of William Shakespeare",
+    "author": "William Shakespeare",
+    "category": "drama",
+    "pub_date": "1604-01-01",
+    "description": "English drama -- Early modern and Elizabethan, 1500-1600",
+    "price": 5.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb55",
+    "title": "The Wonderful Wizard of Oz",
+    "author": "L. Frank Baum",
+    "category": "children",
+    "pub_date": "1896-01-01",
+    "description": "Oz (Imaginary place) -- Juvenile fiction; Fantasy literature; Courage -- Juvenile fiction; Home -- Juvenile fiction; Good and evil -- Juvenile fiction; Dreams -- Juvenile fiction; Gale, Dorothy (Fictitious character) -- Juvenile fiction; Cowardly Lion (Fictitious character) -- Juvenile fiction; Cyclones -- Juvenile fiction; Scarecrow (Fictitious character from Baum) -- Juvenile fiction; Toto (Fictitious character) -- Juvenile fiction; Witches -- Juvenile fiction; Wizard of Oz (Fictitious character) -- Juvenile fiction; Tin Woodman (Fictitious character) -- Juvenile fiction",
+    "price": 10.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb16",
+    "title": "Peter Pan",
+    "author": "J. M. Barrie",
+    "category": "children",
+    "pub_date": "1900-01-01",
+    "description": "Fantasy literature; Peter Pan (Fictitious character) -- Fiction; Never-Never Land (Imaginary place) -- Fiction; Pirates -- Fiction; Fairies -- Fiction",
+    "price": 17.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb113",
+    "title": "The Secret Garden",
+    "author": "Frances Hodgson Burnett",
+    "category": "children",
+    "pub_date": "1889-01-01",
+    "description": "Orphans -- Juvenile fiction; People with disabilities -- Juvenile fiction; Gardens -- Juvenile fiction; Yorkshire (England) -- Juvenile fiction",
+    "price": 16.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb45",
+    "title": "Anne of Green Gables",
+    "author": "L. M. Montgomery",
+    "category": "history",
+    "pub_date": "1914-01-01",
+    "description": "Orphans -- Fiction; Islands -- Fiction; Friendship -- Fiction; Bildungsromans; Girls -- Fiction; Country life -- Prince Edward Island -- Fiction; Prince Edward Island -- History -- 20th century -- Fiction; Canada -- History -- 1867-1914 -- Fiction; Shirley, Anne (Fictitious character) -- Fiction",
+    "price": 20.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb236",
+    "title": "The Jungle Book",
+    "author": "Rudyard Kipling",
+    "category": "children",
+    "pub_date": "1905-01-01",
+    "description": "Short stories; Animals -- Fiction; Jungles -- Fiction; India -- Fiction; Jungle animals -- Fiction; Mowgli (Fictitious character) -- Fiction; Adventure stories, English; Feral children -- Fiction; India -- History -- 19th century -- Fiction",
+    "price": 17.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb289",
+    "title": "The Wind in the Willows",
+    "author": "Kenneth Grahame",
+    "category": "children",
+    "pub_date": "1899-01-01",
+    "description": "Fantasy fiction; Animals -- Fiction; Humorous stories; England -- Fiction; Friendship -- Fiction; Pastoral fiction; Country life -- Fiction; River life -- Fiction",
+    "price": 8.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb271",
+    "title": "Black Beauty",
+    "author": "Anna Sewell",
+    "category": "children",
+    "pub_date": "1860-01-01",
+    "description": "Historical fiction; Horses -- Juvenile fiction; Human-animal relationships -- Juvenile fiction; Great Britain -- History -- 19th century -- Juvenile fiction",
+    "price": 22.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb215",
+    "title": "The call of the wild",
+    "author": "Jack London",
+    "category": "literature",
+    "pub_date": "1916-01-01",
+    "description": "Dogs -- Fiction; Adventure stories; Nature stories; Klondike River Valley (Yukon) -- Fiction; Sled dogs -- Fiction; Pet theft -- Fiction; Feral dogs -- Fiction; Animal welfare -- Fiction",
+    "price": 10.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb910",
+    "title": "White Fang",
+    "author": "Jack London",
+    "category": "literature",
+    "pub_date": "1916-01-01",
+    "description": "Wolfdogs -- Fiction; Adventure stories; Canada, Northern -- Fiction",
+    "price": 15.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb205",
+    "title": "Walden, and On The Duty Of Civil Disobedience",
+    "author": "Henry David Thoreau",
+    "category": "history",
+    "pub_date": "1857-01-01",
+    "description": "Civil disobedience; Authors, American -- 19th century -- Biography; Thoreau, Henry David, 1817-1862 -- Homes and haunts -- Massachusetts -- Walden Woods; Wilderness areas -- Massachusetts -- Walden Woods; Natural history -- Massachusetts -- Walden Woods; Solitude; Government, Resistance to; Walden Woods (Mass.) -- Social life and customs",
+    "price": 20.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb408",
+    "title": "The Souls of Black Folk",
+    "author": "W. E. B. Du Bois",
+    "category": "history",
+    "pub_date": "1908-01-01",
+    "description": "African Americans",
+    "price": 21.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb23",
+    "title": "Narrative of the Life of Frederick Douglass, an American Slave",
+    "author": "Frederick Douglass",
+    "category": "history",
+    "pub_date": "1858-01-01",
+    "description": "Douglass, Frederick, 1818-1895; African American abolitionists -- Biography; Abolitionists -- United States -- Biography; Enslaved persons -- United States -- Biography",
+    "price": 6.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb1228",
+    "title": "On the Origin of Species By Means of Natural Selection Or, the Preservation of Favoured Races in the Struggle for Life",
+    "author": "Charles Darwin",
+    "category": "science",
+    "pub_date": "1849-01-01",
+    "description": "Evolution (Biology); Natural selection",
+    "price": 21.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb2009",
+    "title": "The Origin of Species by Means of Natural Selection Or, the Preservation of Favoured Races in the Struggle for Life, 6th Edition",
+    "author": "Charles Darwin",
+    "category": "science",
+    "pub_date": "1849-01-01",
+    "description": "Evolution (Biology); Natural selection",
+    "price": 8.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb944",
+    "title": "The Voyage of the Beagle",
+    "author": "Charles Darwin",
+    "category": "history",
+    "pub_date": "1849-01-01",
+    "description": "Natural history; Beagle Expedition (1831-1836); Geology; Voyages around the world -- History -- 19th century; South America -- Discovery and exploration",
+    "price": 13.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb3300",
+    "title": "An Inquiry into the Nature and Causes of the Wealth of Nations",
+    "author": "Adam Smith",
+    "category": "history",
+    "pub_date": "1763-01-01",
+    "description": "Economics",
+    "price": 5.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb34901",
+    "title": "On Liberty",
+    "author": "John Stuart Mill",
+    "category": "philosophy",
+    "pub_date": "1846-01-01",
+    "description": "Liberty",
+    "price": 12.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb7370",
+    "title": "Second Treatise of Government",
+    "author": "John Locke",
+    "category": "science",
+    "pub_date": "1672-01-01",
+    "description": "Political science -- Early works to 1800; Toleration -- Early works to 1800; Liberty -- Early works to 1800",
+    "price": 15.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb5827",
+    "title": "The Problems of Philosophy",
+    "author": "Bertrand Russell",
+    "category": "philosophy",
+    "pub_date": "1912-01-01",
+    "description": "Knowledge, Theory of; Metaphysics; Philosophy -- Introductions",
+    "price": 14.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb4280",
+    "title": "The Critique of Pure Reason",
+    "author": "Immanuel Kant",
+    "category": "philosophy",
+    "pub_date": "1764-01-01",
+    "description": "Knowledge, Theory of; Causation; Reason; Philosophy, German",
+    "price": 5.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb201",
+    "title": "Flatland: A Romance of Many Dimensions",
+    "author": "Edwin Abbott Abbott",
+    "category": "science fiction",
+    "pub_date": "1878-01-01",
+    "description": "Fourth dimension",
+    "price": 12.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb25344",
+    "title": "The Scarlet Letter",
+    "author": "Nathaniel Hawthorne",
+    "category": "children",
+    "pub_date": "1844-01-01",
+    "description": "Adultery -- Fiction; Historical fiction; Revenge -- Fiction; Psychological fiction; Married women -- Fiction; Clergy -- Fiction; Triangles (Interpersonal relations) -- Fiction; Illegitimate children -- Fiction; Women immigrants -- Fiction; Puritans -- Fiction; Boston (Mass.) -- History -- Colonial period, ca. 1600-1775 -- Fiction",
+    "price": 13.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb209",
+    "title": "The Turn of the Screw",
+    "author": "Henry James",
+    "category": "children",
+    "pub_date": "1883-01-01",
+    "description": "England -- Fiction; Psychological fiction; Governesses -- Fiction; Ghost stories; Children -- Fiction",
+    "price": 8.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb432",
+    "title": "The Ambassadors",
+    "author": "Henry James",
+    "category": "literature",
+    "pub_date": "1883-01-01",
+    "description": "Psychological fiction; Young men -- Fiction; Paris (France) -- Fiction; Man-woman relationships -- Fiction; Americans -- France -- Fiction",
+    "price": 9.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb583",
+    "title": "The Woman in White",
+    "author": "Wilkie Collins",
+    "category": "mystery",
+    "pub_date": "1864-01-01",
+    "description": "Inheritance and succession -- Fiction; England -- Fiction; Psychological fiction; Love stories; Country homes -- Fiction; Gothic fiction; Nobility -- Fiction; Deception -- Fiction; Art teachers -- Fiction; Psychiatric hospital patients -- Fiction",
+    "price": 6.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb155",
+    "title": "The Moonstone",
+    "author": "Wilkie Collins",
+    "category": "mystery",
+    "pub_date": "1864-01-01",
+    "description": "England -- Fiction; Country homes -- Fiction; Police -- England -- Fiction; Jewelry theft -- Fiction; East Indians -- England -- Fiction; Mystery fiction",
+    "price": 10.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb1695",
+    "title": "The Man Who Was Thursday: A Nightmare",
+    "author": "G. K. Chesterton",
+    "category": "mystery",
+    "pub_date": "1914-01-01",
+    "description": "Fantasy fiction; Detective and mystery stories; London (England) -- Fiction; Anarchists -- Fiction; Allegories; Police -- Fiction",
+    "price": 10.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb863",
+    "title": "The Mysterious Affair at Styles",
+    "author": "Agatha Christie",
+    "category": "mystery",
+    "pub_date": "1930-01-01",
+    "description": "Private investigators -- England -- Fiction; Detective and mystery stories; Belgians -- England -- Fiction; Poirot, Hercule (Fictitious character) -- Fiction",
+    "price": 6.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb2852",
+    "title": "The Hound of the Baskervilles",
+    "author": "Arthur Conan Doyle",
+    "category": "mystery",
+    "pub_date": "1899-01-01",
+    "description": "Holmes, Sherlock (Fictitious character) -- Fiction; Private investigators -- England -- Fiction; Dogs -- Fiction; Detective and mystery stories; Blessing and cursing -- Fiction; Dartmoor (England) -- Fiction",
+    "price": 9.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb244",
+    "title": "A Study in Scarlet",
+    "author": "Arthur Conan Doyle",
+    "category": "mystery",
+    "pub_date": "1899-01-01",
+    "description": "Holmes, Sherlock (Fictitious character) -- Fiction; Private investigators -- England -- Fiction; Detective and mystery stories; England -- Fiction",
+    "price": 13.99,
+    "pub_date_estimated": true
+  },
+  {
+    "book_id": "gb2097",
+    "title": "The Sign of the Four",
+    "author": "Arthur Conan Doyle",
+    "category": "mystery",
+    "pub_date": "1899-01-01",
+    "description": "Holmes, Sherlock (Fictitious character) -- Fiction; Private investigators -- England -- Fiction; Detective and mystery stories",
+    "price": 24.99,
+    "pub_date_estimated": true
+  }
+]

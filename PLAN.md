@@ -9,9 +9,9 @@ An incremental plan for the smart bookstore, following the Phase II Design Repor
 ## Phase 0: Project setup
 - [x] `.venv`, `requirements.txt` (streamlit, ollama, numpy, rank_bm25, requests, pytest, ruff)
 - [x] `.gitignore`: `.venv/`, `models/`, `data/faces/`, `data/voices/`, `data/index/`, `__pycache__/`, personal runtime records
-- [ ] Folder skeleton: `core/`, `pages/`, `scripts/`, `data/`, `tests/` (`pages/` still missing)
+- [x] Folder skeleton: `core/`, `pages/`, `scripts/`, `data/`, `tests/`
 - [x] `core/config.py` holding every threshold
-- [ ] `app.py` showing "Hello bookstore", with the sidebar and purple-and-white theme
+- [x] `app.py` with the home page, sidebar and purple-and-white theme
 
 **Done when:** `streamlit run app.py` opens a page and `pytest` runs.
 
@@ -21,12 +21,12 @@ An incremental plan for the smart bookstore, following the Phase II Design Repor
 - [x] `scripts/fetch_books.py`: about 100 books from Project Gutenberg with categories, estimated dates, prices and covers
 - [x] `scripts/seed_users.py`: one SU, two RCs and one VC with balances, plus taboo words and empty lists
 - [x] Tests: round-trips, interrupted saves, commit rollback, role context
-- [ ] Run `fetch_books.py` to create `books.json` and the covers
+- [x] Run `fetch_books.py` to create `books.json` and the covers
 
 **Done when:** `books.json` has about 100 books with covers on disk.
 
 ## Phase 2: Browse, keyword search and admin add-book (UC-03, UC-04, UC-09)
-- [ ] Dev-mode sidebar role switcher (VS / a chosen RC / VC / SU), stored in `st.session_state`
+- [x] Dev-mode sidebar role switcher (VS / a chosen RC / VC / SU), stored in `st.session_state`
 - [ ] `core/catalog.py`: filter and sort by category, author and publication year; "No books found"
 - [ ] Browse page: grid showing cover (or placeholder), title, author, category, rating and price
 - [ ] Book page: details, description, average rating, visible comments; record the view with `Store.record_view` (`activity.json`); "Book not found" for a stale id
@@ -39,13 +39,13 @@ An incremental plan for the smart bookstore, following the Phase II Design Repor
 
 ## Phase 3: Cart, purchases, accounts and promotion (UC-06, UC-10)
 - [ ] `rules.compute_cost`: subtotal, VC 10% discount, then a $1 fine if the cost exceeds the balance
-- [ ] Checkout (`core/accounts.py`): purchase goes through even when short; negative balance suspends (reason `balance`); otherwise check promotion; save with `Store.commit`
+- [x] Checkout (`core/accounts.py`): purchase goes through even when short; negative balance suspends (reason `balance`); otherwise check promotion; save with `Store.commit`
 - [ ] `rules.check_promotion`: an RC with more than 3 purchases or more than $200 paid becomes a VC
 - [ ] Cart page: add from browse and search, remove, unit prices, quantities, subtotal, discount, total and balance; "Cart is empty"; VS is told to log in
-- [ ] Account page: balance, status, order history; deposit into your own active account only
-- [ ] SU accounts page: every user's status and suspension reason; deposit into any account; reopen (balance reason needs balance > 0, warnings reason resets warnings); disabled for active accounts
-- [ ] Block suspended users in the role switcher (later, at login)
-- [ ] Tests: exactly $200, 3rd vs 4th purchase, balance exactly 0, VC discounted cost fits (no fine), fine excluded from amount paid, no promotion on a suspending purchase, deposit ≤ 0, both reopen paths
+- [x] Account page: balance, status, order history; deposit into your own active account only
+- [x] SU accounts page: every user's status and suspension reason; deposit into any customer account; reopen (balance reason needs balance > 0, warnings reason resets warnings); disabled for active accounts
+- [x] Block suspended users in the role switcher (later, at login)
+- [x] Tests: exactly $200, 3rd vs 4th purchase, balance exactly 0, VC discounted cost fits (no fine), fine excluded from amount paid, no promotion on a suspending purchase, deposit ≤ 0, both reopen paths
 
 **Done when:** a scripted run of buying books shows the fine, suspension, reopening and promotion.
 

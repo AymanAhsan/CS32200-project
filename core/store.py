@@ -19,7 +19,8 @@ import shutil
 import tempfile
 import threading
 from collections import Counter
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import fields
 from datetime import date, datetime
 from pathlib import Path
@@ -169,6 +170,12 @@ class Store:
             self._lock = _locks.setdefault(self.data_dir, threading.RLock())
         with self._lock:
             self._recover()
+
+    @contextmanager
+    def locked(self) -> Iterator[None]:
+        """Keep a service's read, validation and write together in this process."""
+        with self._lock:
+            yield
 
     def path(self, relative: str) -> Path:
         """Absolute path of a file recorded relative to the data directory."""

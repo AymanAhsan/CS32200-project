@@ -1,8 +1,12 @@
 """All thresholds and constants (SRS SR-2.1). Names follow the design report, 4.1."""
 
+from os import getenv
 from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+
+# Opt in locally before biometric login is available. Leave off for the demo.
+DEV_MODE = getenv("BOOKSTORE_DEV_MODE") == "1"
 
 # Purchases and promotion
 FINE = 1.00
