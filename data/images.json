@@ -1,0 +1,702 @@
+[
+  {
+    "book_id": "gb1342",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb1342.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb84",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb84.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb11",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb11.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb1661",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb1661.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb2701",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb2701.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb98",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb98.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb174",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb174.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb345",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb345.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb1400",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb1400.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb76",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb76.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb74",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb74.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb64317",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb64317.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb5200",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb5200.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb2542",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb2542.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb1232",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb1232.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb4300",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb4300.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb1080",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb1080.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb844",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb844.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb1952",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb1952.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb158",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb158.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb161",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb161.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb105",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb105.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb121",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb121.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb141",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb141.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb768",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb768.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb1260",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb1260.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb730",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb730.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb766",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb766.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb1023",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb1023.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb580",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb580.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb967",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb967.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb46",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb46.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb219",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb219.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb43",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb43.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb120",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb120.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb421",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb421.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb35",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb35.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb36",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb36.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb5230",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb5230.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb159",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb159.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb164",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb164.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb103",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb103.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb1268",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb1268.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb1257",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb1257.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb1184",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb1184.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb135",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb135.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb2413",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb2413.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb2600",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb2600.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb1399",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb1399.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb2554",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb2554.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb28054",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb28054.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb600",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb600.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb2638",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb2638.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb1497",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb1497.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb1998",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb1998.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb4363",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb4363.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb2680",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb2680.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb1656",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb1656.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb996",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb996.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb829",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb829.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb8800",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb8800.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb1727",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb1727.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb6130",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb6130.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb16328",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb16328.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb1524",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb1524.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb1533",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb1533.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb1041",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb1041.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb1514",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb1514.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb100",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb100.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb55",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb55.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb16",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb16.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb113",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb113.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb45",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb45.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb236",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb236.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb289",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb289.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb271",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb271.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb215",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb215.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb910",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb910.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb205",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb205.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb408",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb408.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb23",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb23.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb1228",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb1228.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb2009",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb2009.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb944",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb944.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb3300",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb3300.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb34901",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb34901.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb7370",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb7370.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb5827",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb5827.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb4280",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb4280.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb201",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb201.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb25344",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb25344.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb209",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb209.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb432",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb432.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb583",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb583.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb155",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb155.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb1695",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb1695.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb863",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb863.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb2852",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb2852.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb244",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb244.jpg",
+    "model_id": null
+  },
+  {
+    "book_id": "gb2097",
+    "image_no": 1,
+    "kind": "cover",
+    "file_path": "covers/gb2097.jpg",
+    "model_id": null
+  }
+]

@@ -40,16 +40,19 @@ streamlit run app.py
 
 ```
 app.py                  Streamlit entry: home page (top-3 books) and sidebar navigation
+.streamlit/config.toml  Purple-and-white theme
 pages/                  One page per feature: login, register, browse (and book page), search,
                         chat, cart/checkout, account, admin (add book, accounts, taboo), reports
 core/
   config.py             All thresholds and constants
   models.py             Dataclasses for users, records and store-wide data
   store.py              Store class: the ONLY code that reads/writes data/ files
+  session.py            Active identity, role checks, development switcher and session cart
   rules.py              Pure business rules (cost, promotion, book lists, moderation, reopen)
   accounts.py           Checkout, deposit, reopen: call rules, then save through Store
   catalog.py            Browse, open a book (records the view), add a book
   recommender.py        Home page top 3
+  creative.py           Book read-aloud (planned)
   auth/service.py       Login and registration
   auth/face.py          YOLO detect + classify → (user_id, confidence)
   auth/voice.py         MFCC + SVM → (user_id, confidence)
