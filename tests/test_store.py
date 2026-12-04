@@ -137,6 +137,23 @@ def test_bad_book_upload_saves_nothing(store):
     assert snapshot(store.data_dir) == {}
 
 
+def test_set_category_changes_only_that_field(shop):
+    shop.save_book(book_form(book_id="b2", title="Other", cover=(b"x", "jpg")))
+    before = shop.load("books")
+    shop.set_category("b1", " history ")
+    after = shop.load("books")
+    before[0].category = "history"
+    assert after == before
+    assert "cover_path" not in shop._records("books")[1]
+
+
+@pytest.mark.parametrize("book_id, category", [("nope", "history"), ("b1", " ")])
+def test_set_category_refuses_bad_input(shop, book_id, category):
+    with pytest.raises(StoreError):
+        shop.set_category(book_id, category)
+    assert shop.get_book("b1").category == "literature"
+
+
 def test_duplicate_book_id_is_refused(shop):
     with pytest.raises(StoreError):
         shop.save_book(book_form(book_id="B1", title="Other"))

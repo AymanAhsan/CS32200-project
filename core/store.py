@@ -481,6 +481,18 @@ class Store:
             self._transaction(writes)
         return book
 
+    def set_category(self, book_id: str, category: str) -> None:
+        """Re-file one book; nothing else about it changes."""
+        if not category.strip():
+            raise StoreError("A category is required")
+        with self._lock:
+            records = self._records("books")
+            record = next((r for r in records if r.get("book_id") == book_id), None)
+            if record is None:
+                raise StoreError("Book not found")
+            record["category"] = category.strip()
+            _atomic_write(self._file("books"), _json_bytes(records))
+
     def save_image(self, image: m.BookImage) -> None:
         """Add or update one image record, e.g. after it has been embedded."""
         self._require_book(image.book_id)
