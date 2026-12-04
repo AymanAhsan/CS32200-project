@@ -2,7 +2,9 @@
 
 from pathlib import Path
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+ROOT_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT_DIR / "data"
+MODELS_DIR = ROOT_DIR / "models"  # trained face/voice weights (gitignored)
 
 # Purchases and promotion
 FINE = 1.00
@@ -25,6 +27,18 @@ RAG_THRESHOLD = 0.60
 FACE_THRESHOLD = 0.80
 VOICE_THRESHOLD = 0.70
 N = 10  # face images and voice clips captured at registration
+
+# Face and voice login (UC-01, UC-13)
+# Class for strangers: data/faces/_unknown/ and data/voices/_unknown/
+UNKNOWN_LABEL = "_unknown"
+FACE_MARGIN = 0.20  # widen the detected face box by this share on each side
+FACE_IMAGE_SIZE = 128  # classifier input size in pixels
+FACE_EPOCHS = 20
+FACE_VAL_SHARE = 0.2  # share of each person's crops kept for validation
+VOICE_SAMPLE_RATE = 16000
+VOICE_MFCC = 20  # MFCC coefficients per frame
+MIN_VOICE_SECONDS = 1.0  # shorter clips (after trimming silence) are rejected
+MIN_VOICE_RMS = 0.005  # quieter clips count as silence
 
 # Allowed upload types
 IMAGE_EXTENSIONS = frozenset({"jpg", "jpeg", "png"})
