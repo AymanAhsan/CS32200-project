@@ -1,6 +1,7 @@
 """Fill the catalogue with free books from Project Gutenberg.
 
 Run:  python scripts/fetch_books.py [--count 100]
+      python scripts/fetch_books.py --recategorize   (fix saved books only)
 
 Book details come from Gutenberg's official catalogue feed; covers come from
 gutenberg.org, one at a time with a pause between them. The feed has no
@@ -52,25 +53,48 @@ BOOK_IDS = (
 
 # Checked in order: the first category with a matching keyword wins.
 CATEGORIES = [
-    ("children", ("children", "juvenile", "fairy tales")),
+    ("children", ("children's", "juvenile", "fairy tales")),
     ("science fiction", ("science fiction",)),
     ("mystery", ("detective", "mystery", "crime")),
     ("poetry", ("poetry", "poems")),
     ("drama", ("drama", "plays", "tragedies")),
-    ("philosophy", ("philosophy", "ethics")),
+    ("philosophy", ("philosophy", "ethics", "political science")),
     ("science", ("science", "mathematics", "physics", "biology", "evolution")),
     ("history", ("history", "biography")),
 ]
 DEFAULT_CATEGORY = "literature"
 
+# A heading such as "France -- History -- Fiction" says what a story is about,
+# so it must not file a novel under any of these.
+TOPIC_CATEGORIES = {"philosophy", "science", "history"}
+WORK_FORMS = re.compile(r"-- (juvenile )?(fiction|drama|poetry)$")
+# This shelf mixes two genres and would otherwise count as "science".
+IGNORED_SHELVES = {"category: science-fiction & fantasy"}
+
+# Books whose feed headings point the wrong way, by Gutenberg ID.
+CATEGORY_OVERRIDES = {
+    74: "children",  # Tom Sawyer: nothing in the feed says so
+    76: "children",  # Huckleberry Finn: likewise
+    205: "philosophy",  # Walden: headed as biography and natural history
+    209: "literature",  # The Turn of the Screw: shelved with crime and mystery
+}
+
 
 def category_for(entry: dict) -> str:
+    if entry.get("id") in CATEGORY_OVERRIDES:
+        return CATEGORY_OVERRIDES[entry["id"]]
     # Subjects describe the book itself; bookshelves are broader, so go second.
     for key in ("subjects", "bookshelves"):
-        text = " ".join(entry.get(key, [])).lower()
+        headings = [h.lower() for h in entry.get(key, [])]
+        headings = [h for h in headings if h not in IGNORED_SHELVES]
         for category, words in CATEGORIES:
-            if any(re.search(rf"\b{word}\b", text) for word in words):
-                return category
+            if key == "bookshelves" and category == "children":
+                words = ("children", *words)
+            for heading in headings:
+                if category in TOPIC_CATEGORIES and WORK_FORMS.search(heading):
+                    continue
+                if any(re.search(rf"\b{word}\b", heading) for word in words):
+                    return category
     return DEFAULT_CATEGORY
 
 
@@ -225,14 +249,41 @@ def fetch_books(
     return added
 
 
+def recategorize(store: Store, fetch: Callable = get) -> list[tuple[str, str, str]]:
+    """Re-file saved Gutenberg books; returns (title, old, new) for each change."""
+    catalog = read_catalog(fetch(CATALOG_URL).content)
+    entries = {f"gb{number}": entry for number, entry in catalog.items()}
+    changes = []
+    for book in store.load("books"):
+        entry = entries.get(book.book_id)
+        if entry is None:
+            continue
+        category = category_for(entry)
+        if category != book.category:
+            store.set_category(book.book_id, category)
+            changes.append((book.title, book.category, category))
+    return changes
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--count", type=int, default=100)
+    parser.add_argument(
+        "--recategorize",
+        action="store_true",
+        help="re-file saved books from the feed; adds nothing",
+    )
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")  # titles are not always cp1252
     store = Store()
     try:
+        if args.recategorize:
+            changes = recategorize(store)
+            for title, old, new in changes:
+                print(f"{title}: {old} -> {new}")
+            print(f"Changed {len(changes)} categories.")
+            return
         added = fetch_books(store, args.count, pause=PAUSE_SECONDS)
     except (requests.RequestException, ValueError) as error:
         sys.exit(f"Stopped: {error}. Saved books are kept; run again later.")

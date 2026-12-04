@@ -129,10 +129,49 @@ def test_estimated_date(authors, expected):
         (["Detective and mystery stories"], "mystery"),
         (["Evolution (Biology)"], "science"),
         (["Conscience -- Fiction"], "literature"),
+        (["Children of the rich -- Fiction"], "literature"),
+        (["Children -- Fiction"], "literature"),
+        (["Orphans -- Juvenile fiction"], "children"),
+        (["Children's stories"], "children"),
+        (["Scotland -- History -- 18th century -- Fiction"], "literature"),
+        (["Appearance (Philosophy) -- Fiction"], "literature"),
+        (["France -- History -- 19th century"], "history"),
+        (["Political science -- Early works to 1800"], "philosophy"),
+        (["Marriage -- Drama"], "drama"),
     ],
 )
 def test_category(subjects, expected):
     assert fetch_books.category_for({"subjects": subjects}) == expected
+
+
+@pytest.mark.parametrize(
+    "shelves, expected",
+    [
+        (["Children's Literature"], "children"),
+        (["Category: Children & Young Adult Reading"], "children"),
+        (["Category: Science-Fiction & Fantasy"], "literature"),
+        (["Science Fiction"], "science fiction"),
+        (["Category: Science - Biology"], "science"),
+    ],
+)
+def test_category_from_bookshelves(shelves, expected):
+    assert fetch_books.category_for({"bookshelves": shelves}) == expected
+
+
+def test_category_override_wins():
+    entry = {"id": 76, "subjects": ["Humorous stories"]}
+    assert fetch_books.category_for(entry) == "children"
+
+
+def test_recategorize_changes_only_wrong_categories(tmp_path):
+    store = Store(tmp_path)
+    fetch_books.fetch_books(store, 2, fake_fetch)
+    first, second = store.load("books")
+    store.set_category(first.book_id, "history")
+    changes = fetch_books.recategorize(store, fake_fetch)
+    assert changes == [(first.title, "history", "literature")]
+    assert store.load("books") == [first, second]
+    assert fetch_books.recategorize(store, fake_fetch) == []
 
 
 @pytest.mark.parametrize(
