@@ -10,6 +10,7 @@ from core.account_rules import (
     TO_ORDER,
     compute_cost,
     check_promotion,
+    reopen_account,
     classify_book,
     update_lists,
     count_in,
@@ -64,96 +65,54 @@ def blocked_comment(user_id, book_id="book1"):
 # compute_cost()
 # ---------------------------------------------------------------------------
 
+
 class TestComputeCost:
 
     def test_regular_customer_normal_purchase(self):
         customer = m.RegisteredCustomer("rc1", "Alice", balance=100)
-        cart = [
-            m.Book("b1", "Book 1", "Author", "Literature", None, "", 20),
-            m.Book("b2", "Book 2", "Author", "Science", None, "", 30),
-        ]
 
-        subtotal, cost, fine = compute_cost(customer, cart)
-
-        assert subtotal == 50
-        assert cost == 50
-        assert fine == 0
+        assert compute_cost(50, customer) == (0, 0.0)
 
     def test_exact_balance_no_fine(self):
         customer = m.RegisteredCustomer("rc1", "Alice", balance=20)
-        cart = [
-            m.Book("b1", "Book", "Author", "Literature", None, "", 20)
-        ]
 
-        subtotal, cost, fine = compute_cost(customer, cart)
-
-        assert cost == 20
-        assert fine == 0
+        assert compute_cost(20, customer) == (0, 0.0)
 
     def test_cost_one_cent_above_balance(self):
         customer = m.RegisteredCustomer("rc1", "Alice", balance=19.99)
-        cart = [
-            m.Book("b1", "Book", "Author", "Literature", None, "", 20)
-        ]
 
-        subtotal, cost, fine = compute_cost(customer, cart)
-
-        assert cost == 20
-        assert fine == config.FINE
+        assert compute_cost(20, customer) == (0, config.FINE)
 
     def test_zero_balance(self):
         customer = m.RegisteredCustomer("rc1", "Alice", balance=0)
-        cart = [
-            m.Book("b1", "Book", "Author", "Literature", None, "", 10)
-        ]
 
-        _, cost, fine = compute_cost(customer, cart)
-
-        assert cost == 10
-        assert fine == config.FINE
+        assert compute_cost(10, customer) == (0, config.FINE)
 
     def test_empty_cart(self):
         customer = m.RegisteredCustomer("rc1", "Alice", balance=100)
 
-        assert compute_cost(customer, []) == (0, 0, 0)
+        assert compute_cost(0, customer) == (0, 0.0)
 
     def test_vip_discount(self):
         customer = m.VIPCustomer("vc1", "Bob", balance=100)
 
-        cart = [
-            m.Book("b1", "Book", "Author", "Literature", None, "", 100)
-        ]
+        discount, fine = compute_cost(100, customer)
 
-        subtotal, cost, fine = compute_cost(customer, cart)
-
-        assert subtotal == 100
-        assert cost == 90
-        assert fine == 0
+        assert discount == 10
+        assert fine == 0.0
 
     def test_vip_fine_applied_after_discount(self):
         customer = m.VIPCustomer("vc1", "Bob", balance=89)
 
-        cart = [
-            m.Book("b1", "Book", "Author", "Literature", None, "", 100)
-        ]
+        discount, fine = compute_cost(100, customer)
 
-        _, cost, fine = compute_cost(customer, cart)
-
-        assert cost == 90
+        assert discount == 10
         assert fine == config.FINE
 
     def test_vip_exact_discounted_balance_no_fine(self):
         customer = m.VIPCustomer("vc1", "Bob", balance=90)
 
-        cart = [
-            m.Book("b1", "Book", "Author", "Literature", None, "", 100)
-        ]
-
-        _, cost, fine = compute_cost(customer, cart)
-
-        assert cost == 90
-        assert fine == 0
-
+        assert compute_cost(100, customer) == (10, 0.0)
 
 # ---------------------------------------------------------------------------
 # check_promotion()
@@ -231,6 +190,92 @@ class TestCheckPromotion:
 
         assert isinstance(customer, m.VIPCustomer)
 
+
+# ---------------------------------------------------------------------------
+# reopen_account()
+# ---------------------------------------------------------------------------
+
+class TestReopenAccount:
+
+    def test_active_account_cannot_be_reopened(self):
+        customer = m.RegisteredCustomer("rc1", "Alice")
+
+        with pytest.raises(ValueError, match="already active"):
+            reopen_account(customer)
+
+    def test_balance_suspension_with_zero_balance(self):
+        customer = m.RegisteredCustomer(
+            "rc1", "Alice",
+            balance=0,
+            status=m.SUSPENDED,
+            suspend_reason=m.BALANCE,
+        )
+
+        with pytest.raises(ValueError, match=r"above \$0"):
+            reopen_account(customer)
+
+    def test_balance_suspension_with_negative_balance(self):
+        customer = m.RegisteredCustomer(
+            "rc1", "Alice",
+            balance=-10,
+            status=m.SUSPENDED,
+            suspend_reason=m.BALANCE,
+        )
+
+        with pytest.raises(ValueError, match=r"above \$0"):
+            reopen_account(customer)
+
+    def test_balance_suspension_with_positive_balance(self):
+        customer = m.RegisteredCustomer(
+            "rc1", "Alice",
+            balance=50,
+            status=m.SUSPENDED,
+            suspend_reason=m.BALANCE,
+        )
+
+        reopened = reopen_account(customer)
+
+        assert reopened.status == m.ACTIVE
+        assert reopened.suspend_reason is None
+        assert reopened.balance == 50
+
+    def test_warning_suspension_reopens_and_resets_warnings(self):
+        customer = m.RegisteredCustomer(
+            "rc1", "Alice",
+            warnings=3,
+            status=m.SUSPENDED,
+            suspend_reason=m.WARNINGS,
+        )
+
+        reopened = reopen_account(customer)
+
+        assert reopened.status == m.ACTIVE
+        assert reopened.suspend_reason is None
+        assert reopened.warnings == 0
+
+    def test_unknown_suspension_reason(self):
+        customer = m.RegisteredCustomer(
+            "rc1", "Alice",
+            status=m.SUSPENDED,
+            suspend_reason="unknown",
+        )
+
+        with pytest.raises(ValueError, match="unknown suspension reason"):
+            reopen_account(customer)
+
+    def test_reopening_does_not_modify_original_customer(self):
+        customer = m.RegisteredCustomer(
+            "rc1", "Alice",
+            balance=50,
+            status=m.SUSPENDED,
+            suspend_reason=m.BALANCE,
+        )
+
+        reopened = reopen_account(customer)
+
+        assert reopened is not customer
+        assert customer.status == m.SUSPENDED
+        assert reopened.status == m.ACTIVE
 
 # ---------------------------------------------------------------------------
 # classify_book()

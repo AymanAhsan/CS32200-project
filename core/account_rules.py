@@ -7,6 +7,7 @@ the data files.
 
 from __future__ import annotations
 
+from dataclasses import replace
 import re
 from collections import Counter
 from typing import Iterable
@@ -23,26 +24,27 @@ TO_ORDER = "to_order"
 # Purchase rules
 # ---------------------------------------------------------------------------
 
-def compute_cost(customer: m.RegisteredCustomer, cart: Iterable[m.Book]):
-    """Return (subtotal, cost, fine) for a customer's cart."""
-
-    subtotal = round(sum(book.price for book in cart), 2)
-    cost = subtotal
+def compute_cost(subtotal: float, customer: m.RegisteredCustomer):
+    """Return the merchandise discount and insufficient-balance fine."""
 
     if isinstance(customer, m.VIPCustomer):
         cost = customer.apply_discount(subtotal)
+    else:
+        cost = subtotal
 
-    cost = round(cost, 2)
-    fine = config.FINE if cost > customer.balance else 0.0
-
-    return subtotal, cost, fine
-
+    return (
+        round(subtotal - cost, 2),
+        config.FINE if cost > customer.balance else 0.0,
+    )
 
 def check_promotion(customer: m.RegisteredCustomer):
-    """Promote an RC to VC after more than 3 purchases or more than $200 paid.
+    """Promote an active RC to VC after more than 3 purchases or more than $200 paid.
 
     The customer object is updated in place and returned.
     """
+
+    if customer.status != m.ACTIVE:
+        return customer
 
     if isinstance(customer, m.VIPCustomer):
         return customer
@@ -60,6 +62,27 @@ def check_promotion(customer: m.RegisteredCustomer):
 
     return customer
 
+def reopen_account(customer: m.RegisteredCustomer):
+    """Return a fresh active record if its suspension can be lifted."""
+
+    if not customer.is_suspended():
+        raise ValueError("This account is already active.")
+
+    if customer.suspend_reason == m.BALANCE:
+        if customer.balance <= 0:
+            raise ValueError("The balance must be above $0 before reopening.")
+
+        return replace(customer, status=m.ACTIVE, suspend_reason=None)
+
+    if customer.suspend_reason == m.WARNINGS:
+        return replace(
+            customer,
+            status=m.ACTIVE,
+            suspend_reason=None,
+            warnings=0,
+        )
+
+    raise ValueError("This account has an unknown suspension reason.")
 
 # ---------------------------------------------------------------------------
 # Rating and book-order rules
