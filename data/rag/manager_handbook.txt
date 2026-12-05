@@ -1,0 +1,8 @@
+title: Store manager handbook
+min_role: SU
+---
+The store manager (super-user) can add books, manage the banned-word list, view every account, deposit into any account and reopen suspended accounts.
+
+Every week, check the Reports page. The no-order list shows books with more than three ratings and an average below 2; stop ordering these. The to-order list shows books with more than three ratings and an average above 4; order more copies of these.
+
+The finance summary shows total sales, the number of orders and the fines collected. Fines are $1.00 each and are not counted in total sales.

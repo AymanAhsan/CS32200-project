@@ -1,9 +1,11 @@
 """Smoke tests for the Login and Register pages (UC-01, UC-13).
 
-The camera and microphone cannot be driven from AppTest, so these tests seed the
-captured samples in session state and replace AuthService's heavy calls.
+AppTest cannot drive the camera and microphone widgets, so tests seed samples
+in session state or replace the widget with a simulated capture.
 """
 
+import sys
+from io import BytesIO
 from pathlib import Path
 
 import cv2
@@ -77,7 +79,23 @@ def test_register_waits_for_enough_samples():
     assert button(app, "Register").disabled
 
 
-def test_register_creates_account_and_says_so(monkeypatch):
+def test_register_shows_setup_warning_when_opencv_is_missing(monkeypatch):
+    captures = iter([BytesIO(PHOTO)])
+    monkeypatch.setattr(
+        st, "camera_input", lambda *args, **kwargs: next(captures, None)
+    )
+    monkeypatch.setitem(sys.modules, "cv2", None)
+
+    app = run(REGISTER)
+
+    assert not app.exception
+    assert "Face photos need OpenCV" in app.warning[0].value
+    assert "pip install -r requirements.txt" in app.warning[0].value
+    assert app.session_state["register_faces"] == []
+
+
+@pytest.mark.parametrize(("face_count", "voice_count"), [(3, 2), (2, 3)])
+def test_register_creates_account_and_says_so(monkeypatch, face_count, voice_count):
     calls = {}
 
     def register(self, name, user_id, faces=(), voices=()):
@@ -85,15 +103,19 @@ def test_register_creates_account_and_says_so(monkeypatch):
         return self.store.create_user(user_id, name)
 
     monkeypatch.setattr(AuthService, "register", register)
-    app = run(REGISTER, register_faces=[PHOTO] * config.N, register_voices=[b"y"] * 3)
+    app = run(
+        REGISTER,
+        register_faces=[PHOTO] * face_count,
+        register_voices=[b"y"] * voice_count,
+    )
     app.text_input[0].input("New Person")
     app.text_input[1].input("new1")
     button(app, "Register").click().run()
     assert calls == {
         "name": "New Person",
         "user_id": "new1",
-        "faces": config.N,
-        "voices": 0,
+        "faces": 3 if face_count == 3 else 0,
+        "voices": 3 if voice_count == 3 else 0,
     }
     assert "you can now log in" in app.success[0].value
     assert "register_faces" not in app.session_state  # cleared for the next person

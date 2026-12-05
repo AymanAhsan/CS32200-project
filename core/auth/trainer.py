@@ -21,10 +21,17 @@ import numpy as np
 from core import config
 from core import models as m
 from core.auth import AuthError, TrainingError, voice
-from core.auth.face import CLASSIFIER_WEIGHTS, FaceRecognizer, encode_jpg
+from core.auth.face import (
+    CLASSIFIER_WEIGHTS,
+    FaceRecognizer,
+    FaceSetupError,
+    encode_jpg,
+)
 from core.store import Store
 
 FaceFit = Callable[[Path, Path], None]  # (dataset_dir, output_weights) -> None
+
+START_WEIGHTS = "yolo11n-cls.pt"  # downloaded once into models/, which is gitignored
 
 FOLDERS = {m.FACE: "faces", m.VOICE: "voices"}
 EXTENSIONS = {m.FACE: config.IMAGE_EXTENSIONS, m.VOICE: config.AUDIO_EXTENSIONS}
@@ -37,7 +44,9 @@ def fit_yolo(dataset: Path, output: Path) -> None:
     except ImportError as error:
         raise TrainingError("Face training needs the ultralytics package") from error
     runs = output.parent / "runs"
-    YOLO("yolo11n-cls.pt").train(
+    # A full path makes Ultralytics download the start weights into models/
+    # instead of whatever folder training was started from.
+    YOLO(str(output.parent / START_WEIGHTS)).train(
         data=str(dataset),
         epochs=config.FACE_EPOCHS,
         imgsz=config.FACE_IMAGE_SIZE,
@@ -93,9 +102,22 @@ class Trainer:
         strangers = self.store.data_dir / FOLDERS[kind] / config.UNKNOWN_LABEL
         if strangers.is_dir():
             for path in sorted(strangers.iterdir()):
-                if path.suffix.lower().lstrip(".") in EXTENSIONS[kind]:
+                if (
+                    path.is_file()
+                    and path.suffix.lower().lstrip(".") in EXTENSIONS[kind]
+                ):
                     found[config.UNKNOWN_LABEL].append(("", path.read_bytes()))
         return dict(found)
+
+    def stranger_count(self, kind: str) -> int:
+        """How many stranger samples are in data/<faces|voices>/_unknown/."""
+        folder = self.store.data_dir / FOLDERS[kind] / config.UNKNOWN_LABEL
+        if not folder.is_dir():
+            return 0
+        return sum(
+            path.is_file() and path.suffix.lower().lstrip(".") in EXTENSIONS[kind]
+            for path in folder.iterdir()
+        )
 
     def _record(self, kind: str, path: Path, tags: Iterable[str]) -> m.AIModel:
         model_id = f"{kind}_classifier"
@@ -120,9 +142,12 @@ class Trainer:
     @staticmethod
     def _need_two(found: dict, kind: str) -> None:
         if len(found) < 2:
+            folder = f"data/{FOLDERS[kind]}/{config.UNKNOWN_LABEL}/"
+            samples = "clear JPG or PNG photos" if kind == m.FACE else "recorded clips"
             raise TrainingError(
-                f"{kind.capitalize()} training needs samples from at least two people "
-                f"(add stranger samples to data/{FOLDERS[kind]}/{config.UNKNOWN_LABEL}/)"
+                f"{kind.capitalize()} training needs samples from at least two people. "
+                f"Add {samples} of a different person to {folder} with their permission, "
+                "or enroll another existing account first."
             )
 
     # --- Face -----------------------------------------------------------------
@@ -130,26 +155,34 @@ class Trainer:
     def train_face(self) -> m.AIModel:
         found = self.samples(m.FACE)
         self._need_two(found, m.FACE)
+        usable = {}
+        for label, items in found.items():
+            crops = []
+            for tag, data in items:
+                try:
+                    crops.append((tag, encode_jpg(self.face.crop(data))))
+                except FaceSetupError:
+                    raise
+                except AuthError:
+                    continue  # no face in this photo: leave it out
+            if crops:
+                usable[label] = crops
+            elif label != config.UNKNOWN_LABEL:
+                raise TrainingError(f"No usable face photos for {label}")
+        self._need_two(usable, m.FACE)
+
         self.models_dir.mkdir(parents=True, exist_ok=True)
         dataset = self.models_dir / "face_dataset"
         shutil.rmtree(dataset, ignore_errors=True)
         rng = random.Random(0)
         tags = []
-        for label, items in found.items():
-            crops = []
-            for tag, data in items:
-                try:
-                    crops.append((tag, self.face.crop(data)))
-                except AuthError:
-                    continue  # no face in this photo: leave it out
-            if not crops:
-                raise TrainingError(f"No usable face photos for {label}")
+        for label, crops in usable.items():
             train, val = split(crops, config.FACE_VAL_SHARE, rng)
             for part, chosen in (("train", train), ("val", val)):
                 folder = dataset / part / label
                 folder.mkdir(parents=True, exist_ok=True)
                 for number, (_, crop) in enumerate(chosen, 1):
-                    (folder / f"{number:03d}.jpg").write_bytes(encode_jpg(crop))
+                    (folder / f"{number:03d}.jpg").write_bytes(crop)
             tags += [tag for tag, _ in crops]
 
         target = self.models_dir / CLASSIFIER_WEIGHTS

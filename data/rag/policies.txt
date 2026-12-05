@@ -1,0 +1,12 @@
+title: Store policies
+min_role: VS
+---
+Anyone can browse the catalogue, search for books by keyword or by picture, read ratings and comments, and use the read-aloud feature without an account. Buying books needs a registered account.
+
+Purchases are paid from your account balance. If the cost of a purchase is more than your balance, the purchase still goes through, the cost is deducted, and a $1.00 fine is added. If your balance becomes negative, your account is suspended until it is reopened.
+
+Every visitor and customer can rate a book from 1 to 5 stars and leave a comment. Comments are checked against a list of banned words. Up to three banned words are hidden with asterisks. A comment with more than three banned words is blocked, and a registered author receives a warning.
+
+A registered customer with more than two warnings is suspended. A VIP customer with more than two warnings loses VIP status and goes back to being a registered customer.
+
+All sales are final. Contact the store manager if you believe a charge or a warning was made in error.

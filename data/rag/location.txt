@@ -1,0 +1,8 @@
+title: Location and contact
+min_role: VS
+---
+The Smart Bookstore is at 12 Lantern Lane, New York, NY. The nearest subway stop is a five-minute walk away, and there is a bike rack at the front door.
+
+The store is on the ground floor and is wheelchair accessible. Reading tables and free Wi-Fi are available to every visitor.
+
+You can reach the store team at help@smartbookstore.example or by asking the store assistant in the app.

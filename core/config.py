@@ -30,7 +30,7 @@ PURCHASER_WEIGHT = 2.0
 RAG_THRESHOLD = 0.60
 FACE_THRESHOLD = 0.80
 VOICE_THRESHOLD = 0.70
-N = 10  # face images and voice clips captured at registration
+N = 3  # face images or voice clips needed at registration
 
 # Face and voice login (UC-01, UC-13)
 # Class for strangers: data/faces/_unknown/ and data/voices/_unknown/
@@ -43,6 +43,13 @@ VOICE_SAMPLE_RATE = 16000
 VOICE_MFCC = 20  # MFCC coefficients per frame
 MIN_VOICE_SECONDS = 1.0  # shorter clips (after trimming silence) are rejected
 MIN_VOICE_RMS = 0.005  # quieter clips count as silence
+
+# Chat (UC-05): local Ollama models
+LLM_MODEL = "llama3.2:3b"
+EMBED_MODEL = "nomic-embed-text"
+LLM_TIMEOUT = 60.0  # seconds before "The assistant is unavailable right now"
+RAG_TOP_K = 3  # store-document chunks given to the LLM
+RAG_CHUNK_WORDS = 120  # paragraphs are packed into chunks of about this size
 
 # Allowed upload types
 IMAGE_EXTENSIONS = frozenset({"jpg", "jpeg", "png"})
