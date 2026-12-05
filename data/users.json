@@ -36,5 +36,16 @@
     "status": "active",
     "suspend_reason": null,
     "role": "VC"
+  },
+  {
+    "user_id": "ayman",
+    "name": "Ayman",
+    "balance": 0.0,
+    "warnings": 0,
+    "purchase_count": 0,
+    "amount_paid": 0.0,
+    "status": "active",
+    "suspend_reason": null,
+    "role": "RC"
   }
 ]

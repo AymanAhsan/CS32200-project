@@ -25,12 +25,16 @@ def start_over() -> None:
 def add_sample(kind: str, data: bytes) -> None:
     """Keep a new capture if it is usable; otherwise say why it was skipped."""
     service = auth_service()
-    if kind == FACES:
-        usable = service.usable_faces([data])
-        problem = "No face detected in that photo, try again."
-    else:
-        usable = service.usable_clips([data])
-        problem = "No voice detected (silent or under 1 second), try again."
+    try:
+        if kind == FACES:
+            usable = service.usable_faces([data])
+            problem = "No face detected in that photo, try again."
+        else:
+            usable = service.usable_clips([data])
+            problem = "No voice detected (silent or under 1 second), try again."
+    except AuthError as error:
+        st.session_state["register_problem"] = str(error)
+        return
     if not usable:
         st.session_state["register_problem"] = problem
     elif len(st.session_state[kind]) < config.N:

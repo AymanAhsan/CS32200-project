@@ -30,7 +30,7 @@ PURCHASER_WEIGHT = 2.0
 RAG_THRESHOLD = 0.60
 FACE_THRESHOLD = 0.80
 VOICE_THRESHOLD = 0.70
-N = 10  # face images and voice clips captured at registration
+N = 3  # face images or voice clips needed at registration
 
 # Face and voice login (UC-01, UC-13)
 # Class for strangers: data/faces/_unknown/ and data/voices/_unknown/
