@@ -56,7 +56,7 @@ def blocked_comment(user_id, book_id="book1"):
     return m.Comment(
         user_id=user_id,
         book_id=book_id,
-        text="bad bad bad bad",
+        text="crap crap crap crap",
     )
 
 
@@ -370,33 +370,33 @@ class TestUpdateLists:
 
 class TestTabooRules:
 
-    taboo = {"bad", "awful", "terrible"}
+    taboo = {"crap", "damn", "idiot", "moron", "stupid", "trash"}
 
     def test_no_taboo_words(self):
         assert count_in("This is a nice book", self.taboo) == 0
 
     def test_one_taboo_word(self):
-        assert count_in("This is bad", self.taboo) == 1
+        assert count_in("This is crap", self.taboo) == 1
 
     def test_case_insensitive(self):
-        assert count_in("BAD Bad bad", self.taboo) == 3
+        assert count_in("CRAP Crap crap", self.taboo) == 3
 
     def test_punctuation_does_not_prevent_match(self):
-        assert count_in("bad, awful! terrible.", self.taboo) == 3
+        assert count_in("crap, damn! idiot.", self.taboo) == 3
 
     def test_substring_is_not_a_match(self):
-        assert count_in("badminton", self.taboo) == 0
+        assert count_in("crappiness", self.taboo) == 0
 
     def test_exactly_three_taboo_words_are_allowed(self):
-        text = "bad awful terrible"
+        text = "crap damn stupid"
 
         filtered, blocked = filter_text(text, self.taboo)
 
         assert blocked is False
-        assert filtered == "*** ***** ********"
+        assert filtered == "**** **** ******"
 
     def test_four_taboo_words_are_blocked(self):
-        text = "bad bad bad bad"
+        text = "crap crap crap crap"
 
         filtered, blocked = filter_text(text, self.taboo)
 
@@ -405,15 +405,15 @@ class TestTabooRules:
 
     def test_masking_preserves_normal_words(self):
         filtered, blocked = filter_text(
-            "This bad book is awful",
+            "This damn book is crap",
             self.taboo,
         )
 
         assert blocked is False
-        assert filtered == "This *** book is *****"
+        assert filtered == "This **** book is ****"
 
     def test_repeated_taboo_words_are_counted(self):
-        assert count_in("bad bad bad bad", self.taboo) == 4
+        assert count_in("crap crap crap crap", self.taboo) == 4
 
 
 # ---------------------------------------------------------------------------
@@ -427,7 +427,10 @@ class TestModeration:
         self.store = store
         self.book = book
         self.store.save_taboo(
-            m.TabooList({"bad", "awful", "terrible"})
+            m.TabooList({
+                "crap", "damn", "idiot",
+                "moron", "stupid", "trash"
+            })
         )
 
     def test_clean_comment_is_saved(self):
@@ -443,22 +446,23 @@ class TestModeration:
 
     def test_taboo_words_are_masked(self):
         comment = m.Comment(
-            None, self.book.book_id, "This is bad and awful"
+            None, self.book.book_id, "This is trash and stupid"
         )
 
         result = moderate(comment, self.store)
 
         assert result == m.SHOWN
-        assert comment.text == "This is *** and *****"
+        assert comment.text == "This is ***** and ******"
 
     def test_three_taboo_words_do_not_block(self):
         comment = m.Comment(
-            None, self.book.book_id, "bad awful terrible"
+            None, self.book.book_id, "idiot moron trash"
         )
 
         result = moderate(comment, self.store)
 
         assert result == m.SHOWN
+        assert comment.text == "***** ***** *****"
 
     def test_four_taboo_words_block_visitor_comment(self):
         comment = blocked_comment(None, self.book.book_id)
