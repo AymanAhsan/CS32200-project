@@ -1,0 +1,8 @@
+title: Store hours
+min_role: VS
+---
+The Smart Bookstore is open Monday to Friday from 9:00 AM to 8:00 PM, Saturday from 10:00 AM to 6:00 PM, and Sunday from 12:00 PM to 5:00 PM.
+
+The store is closed on New Year's Day, Thanksgiving Day and Christmas Day. On the day before a holiday the store closes at 4:00 PM.
+
+The online store and the store assistant are available 24 hours a day, every day. Orders placed online outside opening hours are processed the next time the store opens.

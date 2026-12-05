@@ -1,0 +1,6 @@
+title: About the team
+min_role: VS
+---
+The Smart Bookstore was built by Team Lantern for CS 32200 (Software Engineering) at the City College of New York.
+
+The team members are Ayman, Mayesha, Tasfia, Tasnuva and Yara. The app is written in Python with Streamlit and runs entirely on a local computer. The store assistant uses a free local language model through Ollama, so no question leaves the computer.
