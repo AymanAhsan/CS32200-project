@@ -2,7 +2,7 @@
 
 An incremental plan for the smart bookstore, following the Phase II Design Report (v2.0, 24 Nov 2026). Each phase ends in something you can run and demo. Check items off as you go. Stack, conventions and business rules are in [CLAUDE.md](CLAUDE.md); `UC-nn` refers to the report's use cases.
 
-**Key idea: login comes late.** Until face and voice login exist (Phases 7–8), a **dev-mode role switcher** in the sidebar lets you act as any user. Every feature can be built and tested without a camera.
+For development without biometric enrollment, set `BOOKSTORE_DEV_MODE=1` to use the sidebar role switcher. Leave it unset for the integrated demo. See the [project memory](memory/projects/smart-bookstore.md) for owners, outstanding handoffs, and the latest verification.
 
 ---
 
@@ -38,10 +38,12 @@ An incremental plan for the smart bookstore, following the Phase II Design Repor
 **Done when:** you can find a book by category, author, year or keyword, and the SU can add one.
 
 ## Phase 3: Cart, purchases, accounts and promotion (UC-06, UC-10)
-- [ ] `rules.compute_cost`: subtotal, VC 10% discount, then a $1 fine if the cost exceeds the balance
+- [x] Cost calculation in `core/account_rules.py`: subtotal, VC 10% discount, then a $1 fine if the cost exceeds the balance
 - [x] Checkout (`core/accounts.py`): purchase goes through even when short; negative balance suspends (reason `balance`); otherwise check promotion; save with `Store.commit`
-- [ ] `rules.check_promotion`: an RC with more than 3 purchases or more than $200 paid becomes a VC
-- [ ] Cart page: add from browse and search, remove, unit prices, quantities, subtotal, discount, total and balance; "Cart is empty"; VS is told to log in
+- [x] Promotion check in `core/account_rules.py`: an RC with more than 3 purchases or more than $200 paid becomes a VC
+- [ ] Integrate Yara's shared `core/rules.py` with checkout and reopening when it lands
+- [x] Cart page: add from the cart, remove, unit prices, quantities, subtotal, discount, total and balance; "Cart is empty"; VS is told to log in
+- [ ] Verify that Mayesha's Browse and Search pages use the existing `core.session.add_to_cart(book_id)` helper after her changes land
 - [x] Account page: balance, status, order history; deposit into your own active account only
 - [x] SU accounts page: every user's status and suspension reason; deposit into any customer account; reopen (balance reason needs balance > 0, warnings reason resets warnings); disabled for active accounts
 - [x] Block suspended users in the role switcher (later, at login)
@@ -83,20 +85,22 @@ An incremental plan for the smart bookstore, following the Phase II Design Repor
 **Done when:** "What are your store hours?" is answered via RAG, "Who wrote Hamlet?" goes to the LLM, and only the SU gets finance figures.
 
 ## Phase 7: Registration and face login (UC-13, UC-01)
-- [ ] Registration page: name and unused user id; capture `N` face images with `st.camera_input`; ask to recapture if too few are usable
-- [ ] `scripts/train_face.py` and `core/auth/trainer.py`: YOLO detection, crops, train `yolo11n-cls`, save to `models/face.pt`
-- [ ] `core/auth/face.py`: `predict(image) -> (user_id, confidence)`; "No face detected, try again"
-- [ ] `core/auth/service.py`: register (remove samples and create no account if retraining fails) and log in (`FACE_THRESHOLD`, refuse suspended accounts)
-- [ ] Login page, logout, "continue as visitor" and a link to registration
-- [ ] Enroll the SU and seeded accounts; keep the dev switcher behind a `DEV_MODE` flag in config
+- [x] Registration page: name and unused user id; capture `N` face images with `st.camera_input`; ask to recapture if too few are usable
+- [x] `scripts/train_face.py` and `core/auth/trainer.py`: detect and crop faces, train `yolo11n-cls`, save to `models/face.pt`
+- [x] `core/auth/face.py`: `predict(image) -> (user_id, confidence)`; show a readable error when no face is detected
+- [x] `core/auth/service.py`: register (remove samples and create no account if retraining fails) and log in (`FACE_THRESHOLD`, refuse suspended accounts)
+- [x] Login page with logout and a link to registration; visitors can browse without signing in
+- [x] Keep the dev switcher behind the `DEV_MODE` flag in config
+- [ ] Enroll the SU and seeded accounts and verify face login on the demo laptop
 
 **Done when:** each team member can register and log in with their face, and a stranger is rejected.
 
 ## Phase 8: Voice login (UC-01, UC-13)
-- [ ] Add voice to registration: record `N` clips with `st.audio_input`
-- [ ] `scripts/train_voice.py`: MFCC features from librosa, an SVM with probabilities, saved to `models/voice.pkl`; add to the trainer
-- [ ] `core/auth/voice.py`: `predict(clip) -> (user_id, confidence)`; reject silent or too-short clips
-- [ ] Login page: face, voice or both; apply `VOICE_THRESHOLD`; with both, the user ids must match
+- [x] Add voice to registration: record `N` clips with `st.audio_input`
+- [x] `scripts/train_voice.py`: MFCC features from librosa, an SVM with probabilities, saved to `models/voice.pkl`; add to the trainer
+- [x] `core/auth/voice.py`: `predict(clip) -> (user_id, confidence)`; reject silent or too-short clips
+- [x] Login page: face, voice or both; apply `VOICE_THRESHOLD`; with both, the user ids must match
+- [ ] Verify voice and combined login for enrolled users on the demo laptop
 
 **Done when:** voice login works for every enrolled user.
 
@@ -109,15 +113,14 @@ An incremental plan for the smart bookstore, following the Phase II Design Repor
 **Done when:** a phone photo of a cover finds the right book.
 
 ## Phase 10: Creative feature (UC-12, up to a 10% bonus)
-- [ ] Choose one, decide which roles may use it, record it in CLAUDE.md and fill in UC-12 and `CreativeFeature.run`
-  - **Reading buddy:** RAG over a book's full text ("What happens in chapter 3?")
-  - **Mood recommender:** "I want something dark and short" in chat returns matching books
-  - **Voice shopping:** speak a search or command; transcribe it with a local Whisper model
-  - **Smart summaries:** LLM-written blurbs and "readers also liked"
-- [ ] Build it, with "access denied" and a readable error when its model is unavailable
+- [x] Record the PDF's choice of read-aloud for all roles
+- [ ] Document read-aloud in UC-12 and `CreativeFeature.run` in the design report
+- [ ] Build Gutenberg text caching with a description fallback for manually added books
+- [ ] Add the Listen button, chapter picker, offline speech playback with speed choice, and readable errors for missing text or speech engine
 
 ## Phase 11: Polish and demo
-- [ ] An end-to-end demo script that walks through every use case
+- [x] Draft an end-to-end walkthrough for all 13 use cases in [docs/demo.md](docs/demo.md)
+- [ ] Rehearse the integrated demo on the presentation laptop
 - [ ] Clear errors when Ollama, the camera, the microphone, the models or the indexes are missing
 - [ ] Final README: setup, how to register, how to run the demo
 - [ ] Re-read the spec, SRS and design report and tick off every requirement
