@@ -1,0 +1,8 @@
+title: VIP perks
+min_role: VC
+---
+VIP customers get 10% off every purchase. The discount is applied before your balance is checked, so if the discounted cost fits in your balance there is no $1 fine.
+
+In the physical store, the reading corner by the window is reserved for VIP customers on weekends, and VIP customers can ask staff to hold a book for up to three days.
+
+VIP status is kept as long as the account stays in good standing. A VIP customer with more than two warnings is moved back to a registered customer, and their warnings, purchase count and total paid start again from zero.

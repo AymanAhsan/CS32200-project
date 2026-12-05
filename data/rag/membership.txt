@@ -1,0 +1,8 @@
+title: Customer account guide
+min_role: RC
+---
+Your account page shows your balance, your status, your past orders and your warnings. You can deposit money into your own active account at any time; a deposit must be more than $0.
+
+If your account is suspended because of a negative balance, only the store manager can add money and reopen it, and the balance must be above $0 first. If it is suspended because of warnings, the store manager can reopen it at any balance and your warnings go back to zero.
+
+You become a VIP customer automatically after more than 3 purchases, or after paying more than $200 in total. The upgrade happens right after the purchase that qualifies you.

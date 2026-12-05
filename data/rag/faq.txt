@@ -1,0 +1,12 @@
+title: Frequently asked questions
+min_role: VS
+---
+How do I create an account? Open the Register page, choose a user id, and record face photos and/or short voice clips. You then log in with your face, your voice, or both. No password is needed.
+
+Why can't I log in? Face and voice login need good lighting and a quiet room. A suspended account cannot log in until the store manager reopens it.
+
+Where do the books come from? The catalogue comes from Project Gutenberg, so every book is a classic in the public domain. The store manager can also add new books.
+
+Can the store read a book to me? Yes. Every book page has a Listen button, and the Read aloud page lets you choose a chapter and a reading speed. It is open to everyone, with or without an account.
+
+How are book recommendations chosen? Visitors see the most popular books. Registered customers see books by the same authors and in the same categories as the books they have viewed or bought.
