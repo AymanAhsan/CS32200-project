@@ -8,6 +8,7 @@ __pycache__/
 /data/faces/
 /data/voices/
 /models/
+*.pt
 
 # Rebuildable indexes
 /data/index/

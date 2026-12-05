@@ -22,10 +22,36 @@ NO_VOICE = "No voice detected, try again"
 NO_MODEL = "Voice login is not set up yet (no trained voice model)"
 
 
+class VoiceSetupError(AuthError):
+    """Voice processing is unavailable until its packages are installed."""
+
+
+def _librosa():
+    try:
+        import librosa
+    except ImportError as error:
+        raise VoiceSetupError(
+            "Voice clips need librosa. Run `python -m pip install -r requirements.txt` "
+            "in the Python environment that runs Streamlit, then restart the app."
+        ) from error
+    return librosa
+
+
+def _soundfile():
+    try:
+        import soundfile
+    except ImportError as error:
+        raise VoiceSetupError(
+            "Voice clips need soundfile. Run `python -m pip install -r requirements.txt` "
+            "in the Python environment that runs Streamlit, then restart the app."
+        ) from error
+    return soundfile
+
+
 def load_clip(data: bytes) -> np.ndarray:
     """Audio bytes to mono float samples at VOICE_SAMPLE_RATE."""
-    import librosa
-    import soundfile
+    soundfile = _soundfile()
+    librosa = _librosa()
 
     try:
         samples, rate = soundfile.read(
@@ -50,7 +76,7 @@ def voiced(samples: np.ndarray) -> np.ndarray:
     AuthError if what is left is shorter than MIN_VOICE_SECONDS or quieter than
     MIN_VOICE_RMS (a silent or too-short clip).
     """
-    import librosa
+    librosa = _librosa()
 
     if samples.size == 0:
         raise AuthError(NO_VOICE)
@@ -64,7 +90,7 @@ def voiced(samples: np.ndarray) -> np.ndarray:
 
 def features(samples: np.ndarray) -> np.ndarray:
     """One vector per clip: mean and std of MFCCs and deltas over time."""
-    import librosa
+    librosa = _librosa()
 
     mfcc = librosa.feature.mfcc(
         y=samples, sr=config.VOICE_SAMPLE_RATE, n_mfcc=config.VOICE_MFCC
