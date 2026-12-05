@@ -26,9 +26,26 @@ NO_DETECTOR = (
 )
 
 
+class FaceSetupError(AuthError):
+    """Photo processing is unavailable until its dependencies are set up."""
+
+
+def _opencv():
+    try:
+        import cv2
+    except ImportError as error:
+        raise FaceSetupError(
+            "Face photos need OpenCV. Run `python -m pip install -r requirements.txt` "
+            "in the Python environment that runs Streamlit, then restart the app."
+        ) from error
+    return cv2
+
+
 def decode_image(data: bytes) -> np.ndarray:
     """Photo bytes (jpg/png) to a BGR array."""
-    import cv2
+    if not data:
+        raise AuthError("That file is not a readable image")
+    cv2 = _opencv()
 
     image = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
     if image is None:
@@ -37,7 +54,7 @@ def decode_image(data: bytes) -> np.ndarray:
 
 
 def encode_jpg(image: np.ndarray) -> bytes:
-    import cv2
+    cv2 = _opencv()
 
     ok, buffer = cv2.imencode(".jpg", image)
     if not ok:
@@ -81,13 +98,13 @@ class FaceRecognizer:
                 self._detector = YOLO(str(weights))
             result = self._detector.predict(image, verbose=False)[0]
             return [tuple(int(v) for v in b) for b in result.boxes.xyxy.tolist()]
-        import cv2
+        cv2 = _opencv()
 
         if self._detector is None:
             path = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
             detector = cv2.CascadeClassifier(path)
             if detector.empty():
-                raise AuthError(NO_DETECTOR)
+                raise FaceSetupError(NO_DETECTOR)
             self._detector = detector
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
         found = self._detector.detectMultiScale(gray, 1.1, 5, minSize=(60, 60))

@@ -424,6 +424,24 @@ def test_first_person_ever_cannot_train_alone(store, models_dir):
     assert store.get_user("new1") is None
 
 
+def test_first_face_registration_requires_usable_reference_photos(store, models_dir):
+    auth = service(store, models_dir, face_answer=("new1", 0.95))
+    reference = store.data_dir / "faces" / config.UNKNOWN_LABEL
+    reference.mkdir(parents=True)
+    (reference / "folder.jpg").mkdir()
+    (reference / "blank.jpg").write_bytes(b"wall")
+
+    with pytest.raises(AuthError, match=r"Add clear JPG or PNG.*data/faces/_unknown/"):
+        auth.register("X", "new1", faces=PHOTOS)
+    assert store.get_user("new1") is None
+    assert not store.load("samples")
+
+    (reference / "person.jpg").write_bytes(b"face:reference")
+    user = auth.register("X", "new1", faces=PHOTOS)
+    assert (models_dir / "face.pt").read_bytes() == b"weights:_unknown,new1"
+    assert auth.login(face=PHOTOS[0]) == user
+
+
 # --- enroll (setup for seeded accounts) -----------------------------------------
 
 

@@ -11,7 +11,7 @@ from collections.abc import Sequence
 from core import config
 from core import models as m
 from core.auth import AuthError, TrainingError
-from core.auth.face import FaceRecognizer
+from core.auth.face import FaceRecognizer, FaceSetupError
 from core.auth.trainer import Trainer
 from core.auth.voice import VoiceRecognizer, clip_features
 from core.store import Store
@@ -104,6 +104,8 @@ class AuthService:
         for photo in photos:
             try:
                 self.face.crop(photo)
+            except FaceSetupError:
+                raise
             except AuthError:
                 continue
             usable.append(photo)
