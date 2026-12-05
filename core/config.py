@@ -44,6 +44,13 @@ VOICE_MFCC = 20  # MFCC coefficients per frame
 MIN_VOICE_SECONDS = 1.0  # shorter clips (after trimming silence) are rejected
 MIN_VOICE_RMS = 0.005  # quieter clips count as silence
 
+# Chat (UC-05): local Ollama models
+LLM_MODEL = "llama3.2:3b"
+EMBED_MODEL = "nomic-embed-text"
+LLM_TIMEOUT = 60.0  # seconds before "The assistant is unavailable right now"
+RAG_TOP_K = 3  # store-document chunks given to the LLM
+RAG_CHUNK_WORDS = 120  # paragraphs are packed into chunks of about this size
+
 # Allowed upload types
 IMAGE_EXTENSIONS = frozenset({"jpg", "jpeg", "png"})
 AUDIO_EXTENSIONS = frozenset({"wav", "mp3", "ogg", "webm", "m4a"})
