@@ -17,14 +17,22 @@ from core.store import Store
 
 
 def main() -> int:
+    trainer = Trainer(Store())
     try:
-        (model,) = Trainer(Store()).retrain([m.FACE])
+        (model,) = trainer.retrain([m.FACE])
     except TrainingError as error:
         print(f"Face training failed: {error}")
         return 1
     people = sorted({tag.split(":")[0] for tag in model.trained_on})
     print(f"Saved {model.file_path} (version {model.version})")
     print(f"Trained on {len(model.trained_on)} samples from: {', '.join(people)}")
+    strangers = trainer.stranger_count(m.FACE)
+    if strangers:
+        print(f"Plus {strangers} stranger samples from data/faces/_unknown/")
+    else:
+        print(
+            "No stranger samples: add some to data/faces/_unknown/ so strangers are rejected"
+        )
     return 0
 
 

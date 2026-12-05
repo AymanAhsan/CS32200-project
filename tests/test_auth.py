@@ -2,6 +2,7 @@
 
 import io
 import re
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -470,3 +471,65 @@ def test_real_face_is_found_and_cropped(models_dir):
     _, jpg = cv2.imencode(".jpg", photo)
     crop = FaceRecognizer(models_dir).crop(jpg.tobytes())
     assert 50 < crop.shape[0] < photo.shape[0] and crop.shape[2] == 3
+
+
+# --- Setup problems and housekeeping ---------------------------------------------
+
+
+def test_missing_librosa_gives_a_setup_message(monkeypatch):
+    import sys
+
+    monkeypatch.setitem(sys.modules, "librosa", None)
+    with pytest.raises(voice.VoiceSetupError, match="pip install -r requirements.txt"):
+        voice.clip_features(speaker(150, 0))
+
+
+def test_missing_librosa_is_reported_not_treated_as_a_bad_clip(
+    store, models_dir, monkeypatch
+):
+    import sys
+
+    monkeypatch.setitem(sys.modules, "librosa", None)
+    with pytest.raises(voice.VoiceSetupError):
+        service(store, models_dir).register(
+            "X", "new1", voices=[speaker(110, 0)] * config.N
+        )
+
+
+def test_yolo_start_weights_go_in_the_models_folder(tmp_path, monkeypatch):
+    import sys
+    import types
+
+    opened = []
+
+    class FakeYOLO:
+        def __init__(self, path):
+            opened.append(path)
+
+        def train(self, **kwargs):
+            best = Path(kwargs["project"]) / "face" / "weights" / "best.pt"
+            best.parent.mkdir(parents=True)
+            best.write_bytes(b"trained")
+
+    monkeypatch.setitem(
+        sys.modules, "ultralytics", types.SimpleNamespace(YOLO=FakeYOLO)
+    )
+    from core.auth.trainer import START_WEIGHTS, fit_yolo
+
+    output = tmp_path / "models" / "face.tmp"
+    output.parent.mkdir()
+    fit_yolo(tmp_path / "dataset", output)
+    assert opened == [str(tmp_path / "models" / START_WEIGHTS)]
+    assert output.read_bytes() == b"trained"
+
+
+def test_stranger_samples_are_counted(store, models_dir):
+    trainer = Trainer(store, models_dir)
+    assert trainer.stranger_count(m.FACE) == 0
+    folder = store.data_dir / "faces" / config.UNKNOWN_LABEL
+    folder.mkdir(parents=True)
+    (folder / "a.jpg").write_bytes(b"x")
+    (folder / "b.png").write_bytes(b"x")
+    (folder / "notes.txt").write_text("not a photo")
+    (folder / "sub.jpg").mkdir()
+    assert trainer.stranger_count(m.FACE) == 2

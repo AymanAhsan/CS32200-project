@@ -13,7 +13,7 @@ from core import models as m
 from core.auth import AuthError, TrainingError
 from core.auth.face import FaceRecognizer, FaceSetupError
 from core.auth.trainer import Trainer
-from core.auth.voice import VoiceRecognizer, clip_features
+from core.auth.voice import VoiceRecognizer, VoiceSetupError, clip_features
 from core.store import Store
 
 NOT_RECOGNISED = "Not recognised"
@@ -118,6 +118,8 @@ class AuthService:
         for clip in clips:
             try:
                 clip_features(clip)
+            except VoiceSetupError:
+                raise
             except AuthError:
                 continue
             usable.append(clip)

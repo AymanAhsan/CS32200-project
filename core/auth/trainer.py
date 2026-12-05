@@ -31,6 +31,8 @@ from core.store import Store
 
 FaceFit = Callable[[Path, Path], None]  # (dataset_dir, output_weights) -> None
 
+START_WEIGHTS = "yolo11n-cls.pt"  # downloaded once into models/, which is gitignored
+
 FOLDERS = {m.FACE: "faces", m.VOICE: "voices"}
 EXTENSIONS = {m.FACE: config.IMAGE_EXTENSIONS, m.VOICE: config.AUDIO_EXTENSIONS}
 
@@ -42,7 +44,9 @@ def fit_yolo(dataset: Path, output: Path) -> None:
     except ImportError as error:
         raise TrainingError("Face training needs the ultralytics package") from error
     runs = output.parent / "runs"
-    YOLO("yolo11n-cls.pt").train(
+    # A full path makes Ultralytics download the start weights into models/
+    # instead of whatever folder training was started from.
+    YOLO(str(output.parent / START_WEIGHTS)).train(
         data=str(dataset),
         epochs=config.FACE_EPOCHS,
         imgsz=config.FACE_IMAGE_SIZE,
@@ -104,6 +108,16 @@ class Trainer:
                 ):
                     found[config.UNKNOWN_LABEL].append(("", path.read_bytes()))
         return dict(found)
+
+    def stranger_count(self, kind: str) -> int:
+        """How many stranger samples are in data/<faces|voices>/_unknown/."""
+        folder = self.store.data_dir / FOLDERS[kind] / config.UNKNOWN_LABEL
+        if not folder.is_dir():
+            return 0
+        return sum(
+            path.is_file() and path.suffix.lower().lstrip(".") in EXTENSIONS[kind]
+            for path in folder.iterdir()
+        )
 
     def _record(self, kind: str, path: Path, tags: Iterable[str]) -> m.AIModel:
         model_id = f"{kind}_classifier"
