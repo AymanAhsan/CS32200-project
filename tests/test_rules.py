@@ -1,0 +1,543 @@
+
+"""Boundary tests for Smart Bookstore business rules."""
+
+import pytest
+
+from core import models as m
+from core import config
+from core.account_rules import (
+    NO_ORDER,
+    TO_ORDER,
+    compute_cost,
+    check_promotion,
+    classify_book,
+    update_lists,
+    count_in,
+    filter_text,
+    moderate,
+)
+from core.store import Store
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+@pytest.fixture
+def store(tmp_path):
+    return Store(tmp_path)
+
+
+@pytest.fixture
+def book(store):
+    return store.save_book({
+        "title": "Test Book",
+        "author": "Test Author",
+        "category": "Literature",
+        "price": 20.00,
+    })
+
+
+def make_ratings(stars, purchaser_indices=()):
+    purchaser_indices = set(purchaser_indices)
+
+    return [
+        m.Rating(
+            user_id=f"user{i}",
+            book_id="book1",
+            stars=star,
+            is_purchaser=i in purchaser_indices,
+        )
+        for i, star in enumerate(stars)
+    ]
+
+
+def blocked_comment(user_id, book_id="book1"):
+    return m.Comment(
+        user_id=user_id,
+        book_id=book_id,
+        text="bad bad bad bad",
+    )
+
+
+# ---------------------------------------------------------------------------
+# compute_cost()
+# ---------------------------------------------------------------------------
+
+class TestComputeCost:
+
+    def test_regular_customer_normal_purchase(self):
+        customer = m.RegisteredCustomer("rc1", "Alice", balance=100)
+        cart = [
+            m.Book("b1", "Book 1", "Author", "Literature", None, "", 20),
+            m.Book("b2", "Book 2", "Author", "Science", None, "", 30),
+        ]
+
+        subtotal, cost, fine = compute_cost(customer, cart)
+
+        assert subtotal == 50
+        assert cost == 50
+        assert fine == 0
+
+    def test_exact_balance_no_fine(self):
+        customer = m.RegisteredCustomer("rc1", "Alice", balance=20)
+        cart = [
+            m.Book("b1", "Book", "Author", "Literature", None, "", 20)
+        ]
+
+        subtotal, cost, fine = compute_cost(customer, cart)
+
+        assert cost == 20
+        assert fine == 0
+
+    def test_cost_one_cent_above_balance(self):
+        customer = m.RegisteredCustomer("rc1", "Alice", balance=19.99)
+        cart = [
+            m.Book("b1", "Book", "Author", "Literature", None, "", 20)
+        ]
+
+        subtotal, cost, fine = compute_cost(customer, cart)
+
+        assert cost == 20
+        assert fine == config.FINE
+
+    def test_zero_balance(self):
+        customer = m.RegisteredCustomer("rc1", "Alice", balance=0)
+        cart = [
+            m.Book("b1", "Book", "Author", "Literature", None, "", 10)
+        ]
+
+        _, cost, fine = compute_cost(customer, cart)
+
+        assert cost == 10
+        assert fine == config.FINE
+
+    def test_empty_cart(self):
+        customer = m.RegisteredCustomer("rc1", "Alice", balance=100)
+
+        assert compute_cost(customer, []) == (0, 0, 0)
+
+    def test_vip_discount(self):
+        customer = m.VIPCustomer("vc1", "Bob", balance=100)
+
+        cart = [
+            m.Book("b1", "Book", "Author", "Literature", None, "", 100)
+        ]
+
+        subtotal, cost, fine = compute_cost(customer, cart)
+
+        assert subtotal == 100
+        assert cost == 90
+        assert fine == 0
+
+    def test_vip_fine_applied_after_discount(self):
+        customer = m.VIPCustomer("vc1", "Bob", balance=89)
+
+        cart = [
+            m.Book("b1", "Book", "Author", "Literature", None, "", 100)
+        ]
+
+        _, cost, fine = compute_cost(customer, cart)
+
+        assert cost == 90
+        assert fine == config.FINE
+
+    def test_vip_exact_discounted_balance_no_fine(self):
+        customer = m.VIPCustomer("vc1", "Bob", balance=90)
+
+        cart = [
+            m.Book("b1", "Book", "Author", "Literature", None, "", 100)
+        ]
+
+        _, cost, fine = compute_cost(customer, cart)
+
+        assert cost == 90
+        assert fine == 0
+
+
+# ---------------------------------------------------------------------------
+# check_promotion()
+# ---------------------------------------------------------------------------
+
+class TestCheckPromotion:
+
+    def test_exactly_three_purchases_not_promoted(self):
+        customer = m.RegisteredCustomer(
+            "rc1", "Alice", purchase_count=3
+        )
+
+        check_promotion(customer)
+
+        assert isinstance(customer, m.RegisteredCustomer)
+        assert not isinstance(customer, m.VIPCustomer)
+
+    def test_four_purchases_promotes(self):
+        customer = m.RegisteredCustomer(
+            "rc1", "Alice", purchase_count=4
+        )
+
+        check_promotion(customer)
+
+        assert isinstance(customer, m.VIPCustomer)
+
+    def test_exactly_200_dollars_not_promoted(self):
+        customer = m.RegisteredCustomer(
+            "rc1", "Alice", amount_paid=200
+        )
+
+        check_promotion(customer)
+
+        assert not isinstance(customer, m.VIPCustomer)
+
+    def test_more_than_200_dollars_promotes(self):
+        customer = m.RegisteredCustomer(
+            "rc1", "Alice", amount_paid=200.01
+        )
+
+        check_promotion(customer)
+
+        assert isinstance(customer, m.VIPCustomer)
+
+    def test_either_condition_is_enough(self):
+        customer = m.RegisteredCustomer(
+            "rc1", "Alice",
+            purchase_count=4,
+            amount_paid=0,
+        )
+
+        check_promotion(customer)
+
+        assert isinstance(customer, m.VIPCustomer)
+
+    def test_both_conditions_not_required(self):
+        customer = m.RegisteredCustomer(
+            "rc1", "Alice",
+            purchase_count=0,
+            amount_paid=201,
+        )
+
+        check_promotion(customer)
+
+        assert isinstance(customer, m.VIPCustomer)
+
+    def test_vip_stays_vip(self):
+        customer = m.VIPCustomer(
+            "vc1", "Bob",
+            purchase_count=0,
+            amount_paid=0,
+        )
+
+        check_promotion(customer)
+
+        assert isinstance(customer, m.VIPCustomer)
+
+
+# ---------------------------------------------------------------------------
+# classify_book()
+# ---------------------------------------------------------------------------
+
+class TestClassifyBook:
+
+    def test_no_ratings(self):
+        assert classify_book([]) is None
+
+    def test_exactly_three_ratings(self):
+        ratings = make_ratings([1, 1, 1])
+
+        assert classify_book(ratings) is None
+
+    def test_four_low_ratings_no_order(self):
+        ratings = make_ratings([1, 1, 1, 1])
+
+        assert classify_book(ratings) == NO_ORDER
+
+    def test_four_high_ratings_to_order(self):
+        ratings = make_ratings([5, 5, 5, 5])
+
+        assert classify_book(ratings) == TO_ORDER
+
+    def test_average_exactly_two_neither_list(self):
+        ratings = make_ratings([1, 1, 3, 3])
+
+        assert classify_book(ratings) is None
+
+    def test_average_exactly_four_neither_list(self):
+        ratings = make_ratings([3, 5, 3, 5])
+
+        assert classify_book(ratings) is None
+
+    def test_average_between_two_and_four_neither_list(self):
+        ratings = make_ratings([2, 3, 3, 4])
+
+        assert classify_book(ratings) is None
+
+    def test_purchaser_rating_has_extra_weight(self):
+        # Without purchaser weighting, the average is exactly 2.
+        # With purchaser weighting, the average becomes 1.8.
+        ratings = make_ratings(
+            [1, 1, 1, 5],
+            purchaser_indices={0},
+        )
+
+        assert classify_book(ratings) == NO_ORDER
+
+    def test_purchaser_weight_uses_config_constant(self):
+        ratings = make_ratings(
+            [1, 5, 5, 5],
+            purchaser_indices={0},
+        )
+
+        expected = (
+            config.PURCHASER_WEIGHT * 1 + 5 + 5 + 5
+        ) / (
+            config.PURCHASER_WEIGHT + 3
+        )
+
+        result = classify_book(ratings)
+
+        if expected < config.NO_ORDER_BELOW:
+            assert result == NO_ORDER
+        elif expected > config.TO_ORDER_ABOVE:
+            assert result == TO_ORDER
+        else:
+            assert result is None
+
+
+# ---------------------------------------------------------------------------
+# update_lists()
+# ---------------------------------------------------------------------------
+
+class TestUpdateLists:
+
+    def test_low_rated_book_added_to_no_order(self, store, book):
+        for i in range(4):
+            store.save_rating(
+                m.Rating(None, book.book_id, 1),
+                1,
+            )
+
+        lists = update_lists(book, store)
+
+        assert book.book_id in lists.no_order
+        assert book.book_id not in lists.to_order
+
+    def test_high_rated_book_added_to_to_order(self, store, book):
+        for i in range(4):
+            store.save_rating(
+                m.Rating(None, book.book_id, 5),
+                1,
+            )
+
+        lists = update_lists(book, store)
+
+        assert book.book_id in lists.to_order
+        assert book.book_id not in lists.no_order
+
+    def test_book_removed_when_no_longer_qualifying(self, store, book):
+        lists = m.BookLists(no_order=[book.book_id])
+        store.save_lists(lists)
+
+        update_lists(book, store)
+
+        updated = store.load("lists")
+
+        assert book.book_id not in updated.no_order
+        assert book.book_id not in updated.to_order
+
+    def test_book_never_appears_on_both_lists(self, store, book):
+        store.save_lists(
+            m.BookLists(
+                no_order=[book.book_id],
+                to_order=[book.book_id],
+            )
+        )
+
+        for i in range(4):
+            store.save_rating(
+                m.Rating(None, book.book_id, 5),
+                1,
+            )
+
+        lists = update_lists(book, store)
+
+        assert book.book_id not in lists.no_order
+        assert book.book_id in lists.to_order
+
+
+# ---------------------------------------------------------------------------
+# count_in() and filter_text()
+# ---------------------------------------------------------------------------
+
+class TestTabooRules:
+
+    taboo = {"bad", "awful", "terrible"}
+
+    def test_no_taboo_words(self):
+        assert count_in("This is a nice book", self.taboo) == 0
+
+    def test_one_taboo_word(self):
+        assert count_in("This is bad", self.taboo) == 1
+
+    def test_case_insensitive(self):
+        assert count_in("BAD Bad bad", self.taboo) == 3
+
+    def test_punctuation_does_not_prevent_match(self):
+        assert count_in("bad, awful! terrible.", self.taboo) == 3
+
+    def test_substring_is_not_a_match(self):
+        assert count_in("badminton", self.taboo) == 0
+
+    def test_exactly_three_taboo_words_are_allowed(self):
+        text = "bad awful terrible"
+
+        filtered, blocked = filter_text(text, self.taboo)
+
+        assert blocked is False
+        assert filtered == "*** ***** ********"
+
+    def test_four_taboo_words_are_blocked(self):
+        text = "bad bad bad bad"
+
+        filtered, blocked = filter_text(text, self.taboo)
+
+        assert blocked is True
+        assert filtered == text
+
+    def test_masking_preserves_normal_words(self):
+        filtered, blocked = filter_text(
+            "This bad book is awful",
+            self.taboo,
+        )
+
+        assert blocked is False
+        assert filtered == "This *** book is *****"
+
+    def test_repeated_taboo_words_are_counted(self):
+        assert count_in("bad bad bad bad", self.taboo) == 4
+
+
+# ---------------------------------------------------------------------------
+# moderate()
+# ---------------------------------------------------------------------------
+
+class TestModeration:
+
+    @pytest.fixture(autouse=True)
+    def setup(self, store, book):
+        self.store = store
+        self.book = book
+        self.store.save_taboo(
+            m.TabooList({"bad", "awful", "terrible"})
+        )
+
+    def test_clean_comment_is_saved(self):
+        comment = m.Comment(
+            None, self.book.book_id, "Excellent book"
+        )
+
+        result = moderate(comment, self.store)
+
+        assert result == m.SHOWN
+        assert comment.status == m.SHOWN
+        assert len(self.store.load_comments(self.book.book_id)) == 1
+
+    def test_taboo_words_are_masked(self):
+        comment = m.Comment(
+            None, self.book.book_id, "This is bad and awful"
+        )
+
+        result = moderate(comment, self.store)
+
+        assert result == m.SHOWN
+        assert comment.text == "This is *** and *****"
+
+    def test_three_taboo_words_do_not_block(self):
+        comment = m.Comment(
+            None, self.book.book_id, "bad awful terrible"
+        )
+
+        result = moderate(comment, self.store)
+
+        assert result == m.SHOWN
+
+    def test_four_taboo_words_block_visitor_comment(self):
+        comment = blocked_comment(None, self.book.book_id)
+
+        result = moderate(comment, self.store)
+
+        assert result == m.BLOCKED
+        assert self.store.load_comments(self.book.book_id) == []
+
+    def test_blocked_registered_customer_gets_warning(self):
+        customer = self.store.create_user("rc1", "Alice")
+
+        comment = blocked_comment("rc1", self.book.book_id)
+
+        moderate(comment, self.store)
+
+        updated = self.store.get_user("rc1")
+
+        assert updated.warnings == 1
+        assert updated.status == m.ACTIVE
+
+    def test_exactly_two_warnings_does_not_suspend(self):
+        customer = self.store.create_user("rc1", "Alice")
+        customer.warnings = 1
+        self.store.save_user(customer)
+
+        moderate(
+            blocked_comment("rc1", self.book.book_id),
+            self.store,
+        )
+
+        updated = self.store.get_user("rc1")
+
+        assert updated.warnings == 2
+        assert updated.status == m.ACTIVE
+
+    def test_third_warning_suspends_rc(self):
+        customer = self.store.create_user("rc1", "Alice")
+        customer.warnings = 2
+        self.store.save_user(customer)
+
+        moderate(
+            blocked_comment("rc1", self.book.book_id),
+            self.store,
+        )
+
+        updated = self.store.get_user("rc1")
+
+        assert updated.warnings == 3
+        assert updated.status == m.SUSPENDED
+        assert updated.suspend_reason == m.WARNINGS
+
+    def test_third_warning_demotes_vip(self):
+        customer = self.store.create_user(
+            "vc1", "Bob", role=m.VC
+        )
+        customer.warnings = 2
+        customer.purchase_count = 5
+        customer.amount_paid = 300
+        self.store.save_user(customer)
+
+        moderate(
+            blocked_comment("vc1", self.book.book_id),
+            self.store,
+        )
+
+        updated = self.store.get_user("vc1")
+
+        assert isinstance(updated, m.RegisteredCustomer)
+        assert not isinstance(updated, m.VIPCustomer)
+        assert updated.role == m.RC
+        assert updated.warnings == 0
+        assert updated.purchase_count == 0
+        assert updated.amount_paid == 0
+
+    def test_blocked_comment_is_not_visible(self):
+        comment = blocked_comment("rc1", self.book.book_id)
+        self.store.create_user("rc1", "Alice")
+
+        moderate(comment, self.store)
+
+        assert self.store.load_comments(self.book.book_id) == []
