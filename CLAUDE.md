@@ -4,7 +4,7 @@ AI-enabled multimodal smart bookstore (CS 32200, Team Lantern). A local Streamli
 
 **Source documents:** the course spec `proj_spec.docx` (finalized 10/2), the SRS (Phase I, v1.2) and the **Design Report** (Phase II, v2.0, 24 Nov 2026, CS32200-DR-002). The implementation follows the design report: class and method names come from its Figure 1.1 and section 4.1. `UC-nn`, `FR-n.n`, `SR-n.n` and `A-n` below are its references. The revised E/R diagram, which adds the face, voice and LLM records, is in `docs/er/`.
 
-> Status: the data layer exists (`core/config.py`, `core/models.py`, `core/store.py`, the fetch and seed scripts, tests). The UI and features do not yet. [PLAN.md](PLAN.md) tracks progress. Create files to match the layout below rather than inventing new top-level folders.
+> The data layer, app shell, cart, account management, and face/voice authentication are in the repository. [PLAN.md](PLAN.md) tracks implementation. [Smart Bookstore project memory](memory/projects/smart-bookstore.md) records the team's assignments, current handoffs, and demo milestones.
 
 ## Stack
 
@@ -29,11 +29,12 @@ python scripts/seed_users.py       # starting accounts, taboo list, book lists
 python scripts/fetch_books.py      # populate catalogue from Project Gutenberg's catalogue feed
 pytest
 
-# Not written yet:
-python scripts/build_index.py      # rebuild BM25, CLIP and RAG indexes
 python scripts/train_face.py       # retrain face classifier from data/faces/<user_id>/
 python scripts/train_voice.py      # retrain voice classifier from data/voices/<user_id>/
 streamlit run app.py
+
+# Planned:
+python scripts/build_index.py      # rebuild BM25, CLIP and RAG indexes
 ```
 
 ## Layout
@@ -141,5 +142,5 @@ tests/                  pytest; mirrors core/
 **Reports (UC-11)**
 - The SU sees both book lists and the finance summary. An empty list says so; an unreadable orders file shows an error instead of a summary.
 
-### Open questions (decide as a team, then record the answer here)
-- Creative feature (UC-12, report OQ-4, worth up to a 10% bonus): TBD, including which roles may use it.
+**Read-aloud (UC-12)**
+- The Dec 4 build plan records read-aloud as the creative feature, available to every role. Build and report updates are tracked in [PLAN.md](PLAN.md).
