@@ -27,7 +27,9 @@ MAX_WARNINGS = 2  # suspended or demoted with MORE than this many
 
 # Not fixed by the spec: starting values for the team to tune.
 PURCHASER_WEIGHT = 2.0
-RAG_THRESHOLD = 0.60
+# Tuned with scripts/eval_chat.py: store-document questions scored 0.66-0.87,
+# general-knowledge, catalogue and account questions 0.44-0.64.
+RAG_THRESHOLD = 0.65
 FACE_THRESHOLD = 0.80
 VOICE_THRESHOLD = 0.70
 N = 3  # face images or voice clips needed at registration
@@ -47,9 +49,12 @@ MIN_VOICE_RMS = 0.005  # quieter clips count as silence
 # Chat (UC-05): local Ollama models
 LLM_MODEL = "llama3.2:3b"
 EMBED_MODEL = "nomic-embed-text"
-LLM_TIMEOUT = 60.0  # seconds before "The assistant is unavailable right now"
+LLM_TEMPERATURE = 0.0  # 0 = most careful and repeatable; higher invents more
+LLM_KEEP_ALIVE = "30m"  # keep both models loaded so answers stay fast
+LLM_TIMEOUT = 120.0  # seconds; the first answer also loads the model
 RAG_TOP_K = 3  # store-document chunks given to the LLM
-RAG_CHUNK_WORDS = 120  # paragraphs are packed into chunks of about this size
+RAG_CHUNK_WORDS = 60  # about one paragraph per chunk, so matches stay focused
+CHAT_MAX_BOOKS = 8  # catalogue books put in a chat prompt (keeps prompts short)
 
 # Allowed upload types
 IMAGE_EXTENSIONS = frozenset({"jpg", "jpeg", "png"})

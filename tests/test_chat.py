@@ -292,3 +292,62 @@ def test_page_shows_unavailable_message_when_ollama_is_down(page):
 
     assert not app.exception
     assert UNAVAILABLE in [md.value for md in app.markdown]
+
+
+# --- Short prompts ---------------------------------------------------------------
+
+
+def test_prompt_lists_only_books_related_to_the_question(store):
+    for n in range(30):
+        store.save_book(
+            {
+                "book_id": f"x{n}",
+                "title": f"Filler Volume {n}",
+                "author": "Somebody Else",
+                "category": "misc",
+                "pub_date": "1900-01-01",
+                "price": 5,
+            }
+        )
+    context = store.load_context(None)
+    prompt = build_prompt(context, [], "Do you have anything by Jane Austen?")
+
+    assert "Pride and Prejudice by Jane Austen" in prompt
+    assert "Filler Volume" not in prompt
+    assert "31 books in total" in prompt
+
+
+def test_unrelated_question_gets_a_few_example_books_only(store):
+    for n in range(30):
+        store.save_book(
+            {
+                "book_id": f"x{n}",
+                "title": f"Filler Volume {n}",
+                "author": "Somebody Else",
+                "category": "misc",
+                "pub_date": "1900-01-01",
+                "price": 5,
+            }
+        )
+    prompt = build_prompt(store.load_context(None), [], "Who wrote Hamlet?")
+
+    listed = [line for line in prompt.splitlines() if line.startswith("- ")]
+    assert len(listed) == config.CHAT_MAX_BOOKS
+
+
+def test_real_catalogue_prompt_stays_short():
+    real = Store()  # the team's 100-book catalogue
+    if len(real.load("books")) < 50:
+        pytest.skip("needs the full catalogue")
+    prompt = build_prompt(real.load_context(None), [], "What are your store hours?")
+    assert len(prompt) < 2500
+
+
+def test_manager_prompt_counts_customers_separately_from_managers(store):
+    prompt = system_prompt(
+        ask(store, "su1", "How many customer accounts are there?")[1]
+    )
+
+    assert "exactly 3 customer accounts in total (2 registered customers" in prompt
+    assert "1 VIP customers), plus 1 store manager" in prompt
+    assert "Store managers: su1 (Manager)" in prompt
