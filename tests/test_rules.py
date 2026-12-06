@@ -1,24 +1,25 @@
 
 """Boundary tests for Smart Bookstore business rules."""
 
+from typing import ClassVar
+
 import pytest
 
-from core import models as m
 from core import config
+from core import models as m
 from core.account_rules import (
     NO_ORDER,
     TO_ORDER,
-    compute_cost,
     check_promotion,
-    reopen_account,
     classify_book,
-    update_lists,
+    compute_cost,
     count_in,
     filter_text,
     moderate,
+    reopen_account,
+    update_lists,
 )
 from core.store import Store
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -415,7 +416,9 @@ class TestUpdateLists:
 
 class TestTabooRules:
 
-    taboo = {"crap", "damn", "idiot", "moron", "stupid", "trash"}
+    taboo: ClassVar[set[str]] = {
+        "crap", "damn", "idiot", "moron", "stupid", "trash"
+    }
 
     def test_no_taboo_words(self):
         assert count_in("This is a nice book", self.taboo) == 0
@@ -518,7 +521,7 @@ class TestModeration:
         assert self.store.load_comments(self.book.book_id) == []
 
     def test_blocked_registered_customer_gets_warning(self):
-        customer = self.store.create_user("rc1", "Alice")
+        self.store.create_user("rc1", "Alice")
 
         comment = blocked_comment("rc1", self.book.book_id)
 

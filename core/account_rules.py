@@ -7,14 +7,14 @@ the data files.
 
 from __future__ import annotations
 
-from dataclasses import replace
 import re
 from collections import Counter
-from typing import Iterable
+from collections.abc import Iterable
+from dataclasses import replace
 
-from core import config, models as m
+from core import config
+from core import models as m
 from core.store import Store
-
 
 NO_ORDER = "no_order"
 TO_ORDER = "to_order"
