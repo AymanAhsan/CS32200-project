@@ -8,7 +8,7 @@ from streamlit.testing.v1 import AppTest
 
 from core import config
 from core import models as m
-from core.session import REAL_LOGIN
+from core.session import REAL_LOGIN, log_in
 from core.store import Store
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -91,6 +91,21 @@ def test_dev_identity_still_overrides_when_chosen(monkeypatch):
     monkeypatch.setattr(config, "DEV_MODE", True)
     app = run(user_id="rc1", dev_user_id="su1")
     assert "Boss" in sidebar_text(app)
+
+
+def test_successful_login_leaves_development_visitor_mode(monkeypatch):
+    monkeypatch.setattr(config, "DEV_MODE", True)
+    app = run(dev_user_id=m.VS)
+    assert "Browsing as a visitor" in sidebar_text(app)
+
+    with monkeypatch.context() as login_context:
+        login_context.setattr(st, "session_state", app.session_state)
+        log_in("rc1")
+    app.run()
+
+    assert not app.exception
+    assert app.session_state["dev_user_id"] == REAL_LOGIN
+    assert "Logged in as **Ann**" in sidebar_text(app)
 
 
 def test_logout_in_dev_mode_resets_the_switcher(monkeypatch):

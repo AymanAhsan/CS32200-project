@@ -61,7 +61,7 @@ def render_dev_switcher(store: Store) -> None:
         for user_id in _DEV_IDENTITIES
         if user_id in (REAL_LOGIN, VS) or _can_log_in(users.get(user_id))
     ]
-    if (
+    if st.session_state.pop("_use_real_login", False) or (
         "dev_user_id" in st.session_state
         and st.session_state["dev_user_id"] not in choices
     ):
@@ -75,6 +75,14 @@ def render_dev_switcher(store: Store) -> None:
 
 
 ROLE_NAMES = {RC: "Registered customer", VC: "VIP customer", SU: "Store manager"}
+
+
+def log_in(user_id: str) -> None:
+    """Activate an authenticated account on the next app run."""
+    st.session_state["user_id"] = user_id
+    if config.DEV_MODE:
+        # The switcher widget has already been rendered on this run.
+        st.session_state["_use_real_login"] = True
 
 
 def log_out() -> None:
