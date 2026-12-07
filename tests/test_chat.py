@@ -351,3 +351,23 @@ def test_manager_prompt_counts_customers_separately_from_managers(store):
     assert "exactly 3 customer accounts in total (2 registered customers" in prompt
     assert "1 VIP customers), plus 1 store manager" in prompt
     assert "Store managers: su1 (Manager)" in prompt
+
+def test_prompt_prices_use_catalogue_beyond_the_sample(store):
+    prices = [11.99] * config.CHAT_MAX_BOOKS + [5.99, 5.99, 49.99]
+    for n, price in enumerate(prices):
+        store.save_book(
+            {
+                "book_id": f"sample{n}",
+                "title": f"Sample Volume {n}",
+                "author": "Sample Author",
+                "category": "misc",
+                "pub_date": "1900-01-01",
+                "price": price,
+            }
+        )
+
+    prompt = system_prompt(ask(store, None, "What are the cheapest books?")[1])
+
+    assert "Lowest price: $5.99." in prompt
+    assert "Highest price: $49.99." in prompt
+    assert sum(line.startswith("- ") for line in prompt.splitlines()) == config.CHAT_MAX_BOOKS

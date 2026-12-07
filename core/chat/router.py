@@ -146,6 +146,21 @@ def build_prompt(
             + "\n".join(f"[{h.title}] {h.text}" for h in hits)
         )
     if books:
+        if re.search(
+            r"\b(?:(?:cheapest|least expensive|most expensive|priciest) books?"
+            r"|(?:lowest|highest|minimum|maximum) (?:book )?prices?)\b",
+            question,
+            re.IGNORECASE,
+        ):
+            cheapest = min(books.values(), key=lambda book: book.price)
+            most_expensive = max(books.values(), key=lambda book: book.price)
+            parts.append(
+                "FULL CATALOGUE PRICES:\n"
+                f"Lowest price: ${cheapest.price:,.2f}. "
+                f"Example at that price: {cheapest.title}.\n"
+                f"Highest price: ${most_expensive.price:,.2f}. "
+                f"Example at that price: {most_expensive.title}."
+            )
         related = relevant_books(question, list(books.values()))
         heading = (
             f"CATALOGUE ({len(books)} books in total; those related to the "

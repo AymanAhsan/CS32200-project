@@ -61,6 +61,7 @@ class Case:
     route: str | None = None  # "RAG" or "LLM" if the source is known
     honest_ok: bool = True  # may "I'm not sure" count as acceptable?
     notes: list[str] = field(default_factory=list)
+    required: bool = False
 
 
 CASES = [
@@ -109,7 +110,15 @@ CASES = [
         ("4 customer", "four customer", "4 accounts", "four accounts"),
         forbid=("5 customer", "five customer"),
     ),
-    # Catalogue books (answered from the catalogue lines in the prompt)
+    # Catalogue books (answered from the catalogue facts in the prompt)
+    Case(
+        None,
+        "What are the cheapest books?",
+        ("$5.99",),
+        forbid=("$11.99",),
+        honest_ok=False,
+        required=True,
+    ),
     Case(None, "Who wrote Frankenstein?", ("shelley",), forbid=("stoker",)),
     Case(None, "Who wrote Emma?", ("austen",)),
     Case(None, "How much does Moby Dick cost?", ("12.99",), honest_ok=False),
@@ -193,6 +202,7 @@ def main() -> int:
         totals = {"correct": 0, "honest": 0, "wrong": 0}
         scores: list[tuple[str, float]] = []
         route_hits = route_total = 0
+        required_failed = False
         for n, case in enumerate(CASES, 1):
             user = store.get_user(case.user_id) if case.user_id else None
             started = time.perf_counter()
@@ -211,6 +221,8 @@ def main() -> int:
                     route_total += 1
                     route_hits += via == case.route
             totals[result] += 1
+            if case.required and result != "correct":
+                required_failed = True
             who = case.user_id or "VS"
             mark = {"correct": "OK ", "honest": "~  ", "wrong": "XX "}[result]
             print(f"{mark}{n:2}. [{who}] {case.question}")
@@ -236,7 +248,9 @@ def main() -> int:
                 f"RAG_THRESHOLD is {config.RAG_THRESHOLD}; "
                 f"these questions suggest about {suggestion}"
             )
-        return 0 if share >= GOAL else 2
+        if required_failed:
+            print("A required case failed.")
+        return 0 if share >= GOAL and not required_failed else 2
 
 
 if __name__ == "__main__":
