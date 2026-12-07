@@ -10,6 +10,7 @@
 """
 
 import logging
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -29,13 +30,17 @@ INDEX_MISSING = (
 )
 INSTRUCTIONS = (
     "You are the store assistant for the Smart Bookstore, an online bookstore "
-    "of public-domain classics. Answer in a few friendly sentences.\n"
-    "The person asking is a {role}.\n"
-    "Use only the information below for anything about this store, its "
-    "accounts, orders or finances. If a question needs store information that "
-    "is not below, say you cannot share it with this type of account; never "
-    "guess or invent it. General questions about books and authors can be "
-    "answered from your own knowledge."
+    "of public-domain classics. The person asking is a {role}.\n"
+    "Rules:\n"
+    "1. For anything about this store, its books, prices, accounts, orders or "
+    "finances, use ONLY the information below, and include the exact amounts, "
+    "times and limits it gives. If it is not below, say you do not have that "
+    "information. Never invent books, prices, hours or policies.\n"
+    "2. Only say the store sells a book if it is listed below.\n"
+    "3. Answer general-knowledge questions (well-known authors, maths, "
+    "geography, history) normally from your own knowledge. Only for an obscure "
+    'fact you do not actually know, say "I\'m not sure" instead of guessing.\n'
+    "4. Answer in one to three short, friendly sentences."
 )
 ROLE_NAMES = {
     m.VS: "visitor without an account",
@@ -84,7 +89,9 @@ class ChatRouter:
         use_rag = top_score >= config.RAG_THRESHOLD
         used = hits if use_rag else []
         try:
-            text = self.llm.generate(question, system=build_prompt(context, used))
+            text = self.llm.generate(
+                question, system=build_prompt(context, used, question)
+            )
         except LLMUnavailable as error:
             log.warning("Generation failed: %s", error.detail)
             return Answer(str(error))
@@ -122,8 +129,14 @@ class ChatRouter:
 # --- Prompt -------------------------------------------------------------------
 
 
-def build_prompt(context: dict[str, Any], hits: list[Retrieved]) -> str:
-    """System instructions plus only the facts this role may see."""
+def build_prompt(
+    context: dict[str, Any], hits: list[Retrieved], question: str = ""
+) -> str:
+    """System instructions plus only the facts this role may see.
+
+    Only catalogue books that relate to the question are included, so the
+    prompt stays short enough for a laptop CPU to answer quickly.
+    """
     role = context["role"]
     books = {b.book_id: b for b in context.get("books", [])}
     parts = [INSTRUCTIONS.format(role=ROLE_NAMES[role])]
@@ -133,11 +146,36 @@ def build_prompt(context: dict[str, Any], hits: list[Retrieved]) -> str:
             + "\n".join(f"[{h.title}] {h.text}" for h in hits)
         )
     if books:
+        if re.search(
+            r"\b(?:(?:cheapest|least expensive|most expensive|priciest) books?"
+            r"|(?:lowest|highest|minimum|maximum) (?:book )?prices?)\b",
+            question,
+            re.IGNORECASE,
+        ):
+            cheapest = min(books.values(), key=lambda book: book.price)
+            most_expensive = max(books.values(), key=lambda book: book.price)
+            parts.append(
+                "FULL CATALOGUE PRICES:\n"
+                f"Lowest price: ${cheapest.price:,.2f}. "
+                f"Example at that price: {cheapest.title}.\n"
+                f"Highest price: ${most_expensive.price:,.2f}. "
+                f"Example at that price: {most_expensive.title}."
+            )
+        related = relevant_books(question, list(books.values()))
+        heading = (
+            f"CATALOGUE ({len(books)} books in total; those related to the "
+            "question are listed):"
+            if related
+            else f"CATALOGUE ({len(books)} books in total; a few examples):"
+        )
+        shown = related or list(books.values())[: config.CHAT_MAX_BOOKS]
         parts.append(
-            "CATALOGUE:\n"
+            heading
+            + "\n"
             + "\n".join(
                 f"- {b.title} by {b.author} ({b.category}, ${b.price:,.2f})"
-                for b in books.values()
+                + (f"; subjects: {b.description[:80]}" if b.description else "")
+                for b in shown
             )
         )
     account = context.get("account")
@@ -156,21 +194,25 @@ def build_prompt(context: dict[str, Any], hits: list[Retrieved]) -> str:
         )
     if role == m.SU:
         users = context.get("users", [])
+        customers = [u for u in users if isinstance(u, m.RegisteredCustomer)]
+        vips = [u for u in customers if u.role == m.VC]
+        managers = [u for u in users if not isinstance(u, m.RegisteredCustomer)]
         parts.append(
-            "ALL ACCOUNTS:\n"
+            f"ALL ACCOUNTS: there are exactly {len(customers)} customer accounts "
+            f"in total ({len(customers) - len(vips)} registered customers and "
+            f"{len(vips)} VIP customers), plus {len(managers)} store manager "
+            "account(s), which are not customers.\n"
+            "Customers:\n"
             + (
                 "\n".join(
-                    f"- {u.user_id} ({u.name}): {u.role}"
-                    + (
-                        f", {u.status}, balance ${u.balance:,.2f}, "
-                        f"warnings {u.warnings}"
-                        if isinstance(u, m.RegisteredCustomer)
-                        else ""
-                    )
-                    for u in users
+                    f"- {u.user_id} ({u.name}): {u.role}, {u.status}, "
+                    f"balance ${u.balance:,.2f}, warnings {u.warnings}"
+                    for u in customers
                 )
                 or "none"
             )
+            + "\nStore managers: "
+            + (", ".join(f"{u.user_id} ({u.name})" for u in managers) or "none")
         )
         parts.append("ALL ORDERS:\n" + _orders(context.get("orders", []), books))
         lists = context.get("lists")
@@ -189,6 +231,70 @@ def build_prompt(context: dict[str, Any], hits: list[Retrieved]) -> str:
                 f"fines collected ${finance.fines_collected:,.2f}"
             )
     return "\n\n".join(parts)
+
+
+_STOPWORDS = frozenset(
+    [
+        "the",
+        "and",
+        "for",
+        "you",
+        "your",
+        "are",
+        "what",
+        "who",
+        "how",
+        "did",
+        "does",
+        "have",
+        "has",
+        "with",
+        "from",
+        "this",
+        "that",
+        "any",
+        "about",
+        "book",
+        "books",
+        "store",
+        "wrote",
+        "write",
+        "written",
+        "sell",
+        "sold",
+        "buy",
+        "cost",
+        "much",
+        "price",
+        "available",
+        "stock",
+        "carry",
+    ]
+)
+
+
+def _words(text: str) -> set[str]:
+    return {
+        w
+        for w in re.findall(r"[a-z0-9]+", text.lower())
+        if len(w) >= 3 and w not in _STOPWORDS
+    }
+
+
+def relevant_books(
+    question: str, books: list[m.Book], limit: int = config.CHAT_MAX_BOOKS
+) -> list[m.Book]:
+    """Books whose title, author or category shares words with the question."""
+    wanted = _words(question)
+    if not wanted:
+        return []
+    scored = []
+    for book in books:
+        overlap = len(wanted & _words(f"{book.title} {book.author} {book.category}"))
+        if overlap:
+            scored.append((overlap, book))
+    scored.sort(key=lambda pair: -pair[0])
+    return [book for _, book in scored[:limit]]
 
 
 def _orders(orders: list[m.Order], books: dict[str, m.Book]) -> str:

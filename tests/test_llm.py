@@ -16,13 +16,14 @@ class FakeClient:
         self.error = error
         self.calls = []
 
-    def chat(self, model, messages):
+    def chat(self, model, messages, options=None, keep_alive=None):
         self.calls.append(("chat", model, messages))
+        self.options = options
         if self.error:
             raise self.error
         return {"message": {"role": "assistant", "content": self.answer}}
 
-    def embed(self, model, input):
+    def embed(self, model, input, keep_alive=None):
         self.calls.append(("embed", model, input))
         if self.error:
             raise self.error
@@ -81,7 +82,7 @@ def test_empty_or_malformed_answer_is_unavailable():
         LLM(FakeClient(answer="   ")).generate("Hi")
 
     class Broken(FakeClient):
-        def chat(self, model, messages):
+        def chat(self, model, messages, options=None, keep_alive=None):
             return {"nothing": "here"}
 
     with pytest.raises(LLMUnavailable):
@@ -117,3 +118,27 @@ def test_embed_failures_are_unavailable():
 def test_no_server_is_contacted_until_first_use():
     llm = LLM()
     assert llm._client is None
+
+
+def test_answers_use_the_configured_temperature():
+    client = FakeClient()
+    LLM(client).generate("Hi")
+    assert client.options == {"temperature": config.LLM_TEMPERATURE}
+
+
+def test_models_stay_loaded_between_questions():
+    seen = {}
+
+    class Recording(FakeClient):
+        def chat(self, model, messages, options=None, keep_alive=None):
+            seen["chat"] = keep_alive
+            return super().chat(model, messages, options)
+
+        def embed(self, model, input, keep_alive=None):
+            seen["embed"] = keep_alive
+            return super().embed(model, input)
+
+    llm = LLM(Recording())
+    llm.generate("Hi")
+    llm.embed("Hi")
+    assert seen == {"chat": config.LLM_KEEP_ALIVE, "embed": config.LLM_KEEP_ALIVE}

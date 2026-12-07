@@ -63,7 +63,12 @@ class LLM:
             messages.append({"role": "system", "content": system})
         messages.append({"role": "user", "content": prompt})
         try:
-            response = self.client.chat(model=self.chat_model, messages=messages)
+            response = self.client.chat(
+                model=self.chat_model,
+                messages=messages,
+                options={"temperature": config.LLM_TEMPERATURE},
+                keep_alive=config.LLM_KEEP_ALIVE,
+            )
             text = response["message"]["content"]
         except _FAILURES as error:
             raise LLMUnavailable(_reason(error)) from error
@@ -80,7 +85,9 @@ class LLM:
         if not items:
             return np.zeros((0, 0), dtype=np.float32)
         try:
-            response = self.client.embed(model=self.embed_model, input=items)
+            response = self.client.embed(
+                model=self.embed_model, input=items, keep_alive=config.LLM_KEEP_ALIVE
+            )
             vectors = np.asarray(response["embeddings"], dtype=np.float32)
         except _FAILURES as error:
             raise LLMUnavailable(_reason(error)) from error
