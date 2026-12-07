@@ -1,13 +1,7 @@
-streamlit
-ollama
-numpy
-rank_bm25
-requests
-pytest
-ruff
-# Face and voice login (core/auth)
-ultralytics
-opencv-python>=4.8,<5  # 5.x wheels no longer bundle the Haar face cascade
-librosa
-soundfile
-scikit-learn
+
+
+# CLIP picture search (core/search)
+torch
+torchvision
+transformers
+Pillow
