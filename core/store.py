@@ -519,13 +519,38 @@ class Store:
             o.user_id == user_id and book_id in o.book_ids for o in self.load("orders")
         )
 
-    def save_rating(self, rating: m.Rating, weight: float) -> None:
+    def _rating_record(self, rating: m.Rating, weight: float) -> dict:
         if type(rating.stars) is not int or not 1 <= rating.stars <= 5:
             raise StoreError("Rating rejected")
+        self._require_book(rating.book_id)
+        self._require_user(rating.user_id)
+        return _to_record(rating) | {"weight": weight}
+
+    def save_rating(self, rating: m.Rating, weight: float) -> None:
         with self._lock:
-            self._require_book(rating.book_id)
-            self._require_user(rating.user_id)
-            self._append("ratings", _to_record(rating) | {"weight": weight})
+            self._append("ratings", self._rating_record(rating, weight))
+
+    def commit_review(
+        self,
+        rating: m.Rating,
+        weight: float,
+        lists: m.BookLists,
+        comment: m.Comment | None,
+        customer: m.RegisteredCustomer | None,
+    ) -> None:
+        """Save a rating and its list and moderation changes together."""
+        with self._lock:
+            record = self._rating_record(rating, weight)
+            writes = {
+                self._file("ratings"): _json_bytes([*self._records("ratings"), record]),
+                self._file("lists"): _json_bytes(_to_record(lists)),
+            }
+            if comment is not None and comment.status == m.SHOWN:
+                comments = [*self._records("comments"), _to_record(comment)]
+                writes[self._file("comments")] = _json_bytes(comments)
+            if customer is not None:
+                writes[self._file("users")] = _json_bytes(self._users_with(customer))
+            self._transaction(writes)
 
     def load_ratings(self, book: m.Book | str | None = None) -> list[m.Rating]:
         ratings = self.load("ratings")
