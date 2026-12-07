@@ -5,7 +5,7 @@ import streamlit as st
 from core.auth import AuthError
 from core.auth.service import AuthService
 from core.models import RC, SU, VC
-from core.session import current_user
+from core.session import current_user, log_out
 from core.store import Store
 
 ROLE_NAMES = {RC: "registered customer", VC: "VIP customer", SU: "store manager"}
@@ -28,10 +28,7 @@ user = current_user(store)
 
 if user is not None:
     st.success(f"Logged in as **{user.name}** ({ROLE_NAMES[user.role]}).")
-    if st.button("Log out", type="primary"):
-        st.session_state.pop("user_id", None)
-        st.session_state["access_message"] = "You have logged out."
-        go_home()
+    st.button("Log out", type="primary", on_click=log_out)
     st.stop()
 
 st.write(

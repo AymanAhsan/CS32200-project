@@ -3,10 +3,13 @@
 import streamlit as st
 
 from core import config
-from core.models import ACTIVE, RC, VC, VS, RegisteredCustomer, User
+from core.models import ACTIVE, RC, SU, VC, VS, RegisteredCustomer, User
 from core.store import Store
 
+REAL_LOGIN = "login"  # switcher choice that defers to face/voice login
+
 _DEV_IDENTITIES = {
+    REAL_LOGIN: "Real login (face/voice)",
     VS: "Visitor (VS)",
     "rc1": "Customer One (rc1)",
     "rc2": "Customer Two (rc2)",
@@ -25,7 +28,7 @@ def current_user(store: Store | None = None) -> User | None:
     """Read the active account from storage. A visitor is represented by None."""
     store = store if store is not None else Store()
     dev_user_id = st.session_state.get("dev_user_id")
-    if config.DEV_MODE and dev_user_id in _DEV_IDENTITIES:
+    if config.DEV_MODE and dev_user_id in _DEV_IDENTITIES and dev_user_id != REAL_LOGIN:
         user = store.get_user(None if dev_user_id == VS else dev_user_id)
         return user if _can_log_in(user) else None
     user_id = st.session_state.get("user_id")
@@ -56,19 +59,52 @@ def render_dev_switcher(store: Store) -> None:
     choices = [
         user_id
         for user_id in _DEV_IDENTITIES
-        if user_id == VS or _can_log_in(users.get(user_id))
+        if user_id in (REAL_LOGIN, VS) or _can_log_in(users.get(user_id))
     ]
     if (
         "dev_user_id" in st.session_state
         and st.session_state["dev_user_id"] not in choices
     ):
-        st.session_state["dev_user_id"] = VS
+        st.session_state["dev_user_id"] = REAL_LOGIN
     st.sidebar.selectbox(
         "Development identity",
         choices,
         format_func=_DEV_IDENTITIES.__getitem__,
         key="dev_user_id",
     )
+
+
+ROLE_NAMES = {RC: "Registered customer", VC: "VIP customer", SU: "Store manager"}
+
+
+def log_out() -> None:
+    """Return to visitor: forget the logged-in account and any dev identity.
+
+    Used as a button callback, so it may change the switcher's widget state.
+    """
+    st.session_state.pop("user_id", None)
+    if "dev_user_id" in st.session_state:
+        st.session_state["dev_user_id"] = REAL_LOGIN
+    st.session_state["access_message"] = "You have logged out."
+    st.session_state["_go_home"] = True
+
+
+def render_account_status(store: Store, home_page=None) -> None:
+    """Sidebar line showing who is logged in, with Log out (or Log in for visitors).
+
+    Call after st.navigation(...) so the page links and the switch home work.
+    """
+    if st.session_state.pop("_go_home", False) and home_page is not None:
+        st.switch_page(home_page)
+    user = current_user(store)
+    with st.sidebar:
+        if user is None:
+            st.caption("Browsing as a visitor")
+            st.page_link("pages/7_Login.py", label="Log in")
+            return
+        st.markdown(f"Logged in as **{user.name}**")
+        st.caption(ROLE_NAMES.get(user.role, user.role))
+        st.button("Log out", key="sidebar_log_out", on_click=log_out)
 
 
 def cart_items(store: Store | None = None) -> list[str]:
