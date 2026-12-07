@@ -97,7 +97,10 @@ def main() -> None:
             for stem, title in entries.items():
                 path = f"pages/{stem}.py"
                 if (ROOT / path).is_file():
-                    visible = group != "Administration" or (user and user.role == SU)
+                    visible = (
+    stem != "2_Book"
+    and (group != "Administration" or (user and user.role == SU))
+)
                     groups.setdefault(group, []).append(
                         st.Page(
                             path,
