@@ -4,8 +4,9 @@ import streamlit as st
 
 from core import config
 from core.catalog import Catalog
+from core.models import BLOCKED, RC, VC
 from core.session import add_to_cart, current_user
-from core.store import Store
+from core.store import Store, StoreError
 
 store = Store()
 catalog = Catalog(store)
@@ -79,6 +80,40 @@ st.divider()
 
 st.subheader("Ratings")
 
+with st.form(f"rate_book_{book_id}", clear_on_submit=True):
+    stars = st.selectbox("Stars", (1, 2, 3, 4, 5), index=4)
+    comment_text = st.text_area("Comment (optional)")
+    submitted = st.form_submit_button("Submit rating")
+
+if submitted:
+    try:
+        comment_status, customer = catalog.rate_book(book, user_id, stars, comment_text)
+    except StoreError as error:
+        st.error(str(error))
+    else:
+        feedback = "Rating saved."
+        if comment_status == BLOCKED:
+            feedback += " Your comment was blocked."
+            if customer is not None:
+                if customer.is_suspended():
+                    feedback += " Your account has been suspended."
+                elif user is not None and user.role == VC and customer.role == RC:
+                    feedback += " Your VIP membership has ended."
+                else:
+                    plural = "" if customer.warnings == 1 else "s"
+                    feedback += (
+                        f" Your account now has {customer.warnings} warning{plural}."
+                    )
+        st.session_state["rating_feedback"] = (book_id, feedback, comment_status)
+        st.rerun()
+
+feedback = st.session_state.pop("rating_feedback", None)
+if feedback and feedback[0] == book_id:
+    if feedback[2] == BLOCKED:
+        st.warning(feedback[1])
+    else:
+        st.success(feedback[1])
+
 ratings = store.load_ratings(book.book_id)
 
 if ratings:
@@ -108,5 +143,5 @@ else:
         with st.container(border=True):
             author = store.get_user(comment.user_id)
             st.markdown(f"**{author.name if author else 'Visitor'}**")
-            st.write(comment.text)
+            st.text(comment.text)
             st.caption(str(comment.time))

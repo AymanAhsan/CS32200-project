@@ -114,34 +114,27 @@ def classify_book(ratings: Iterable[m.Rating]) -> str | None:
     return None
 
 
+def reclassify_book(
+    book_id: str, ratings: Iterable[m.Rating], lists: m.BookLists
+) -> m.BookLists:
+    """Return the order lists with this book's classification updated."""
+    classification = classify_book(ratings)
+    no_order = [entry for entry in lists.no_order if entry != book_id]
+    to_order = [entry for entry in lists.to_order if entry != book_id]
+    if classification == NO_ORDER:
+        no_order.append(book_id)
+    elif classification == TO_ORDER:
+        to_order.append(book_id)
+    return m.BookLists(no_order=no_order, to_order=to_order)
+
+
 def update_lists(book: m.Book, store: Store | None = None) -> m.BookLists:
-    """Remove a book from both lists and put it on its correct list."""
-
+    """Save the book's current order-list classification."""
     store = store or Store()
-
     with store.locked():
         ratings = store.load_ratings(book)
-        classification = classify_book(ratings)
-        lists = store.load("lists")
-
-        lists.no_order = [
-            book_id for book_id in lists.no_order
-            if book_id != book.book_id
-        ]
-
-        lists.to_order = [
-            book_id for book_id in lists.to_order
-            if book_id != book.book_id
-        ]
-
-        if classification == NO_ORDER:
-            lists.no_order.append(book.book_id)
-
-        elif classification == TO_ORDER:
-            lists.to_order.append(book.book_id)
-
+        lists = reclassify_book(book.book_id, ratings, store.load("lists"))
         store.save_lists(lists)
-
     return lists
 
 
@@ -225,67 +218,48 @@ def filter_text(
 # Comment moderation and warnings
 # ---------------------------------------------------------------------------
 
-def moderate(
-    comment: m.Comment,
-    store: Store | None = None,
-) -> str:
-    """Moderate a comment and apply warnings to its author.
-
-    - Allowed comments are masked and saved.
-    - Blocked visitor comments are discarded.
-    - Blocked registered customer comments give one warning.
-    - More than MAX_WARNINGS warnings suspends an RC.
-    - More than MAX_WARNINGS warnings demotes a VC to RC.
-    """
-
-    store = store or Store()
-
-    with store.locked():
-        taboo = store.load_taboo().words
-        hits = Counter(
+def assess_comment(
+    comment: m.Comment, words: Iterable[str], author: m.User | None
+) -> m.RegisteredCustomer | None:
+    """Set the comment's moderation fields and return any updated customer."""
+    taboo = _get_taboo_words(words)
+    filtered_text, blocked = filter_text(comment.text, taboo)
+    comment.taboo_hits = dict(
+        Counter(
             word.casefold()
             for word in _word_tokens(comment.text)
             if word.casefold() in taboo
         )
+    )
+    comment.text = filtered_text
+    comment.status = m.BLOCKED if blocked else m.SHOWN
 
-        filtered_text, blocked = filter_text(comment.text, taboo)
+    if not blocked or not isinstance(author, m.RegisteredCustomer):
+        return None
 
-        comment.taboo_hits = dict(hits)
+    warnings = author.warnings + 1
+    if warnings <= config.MAX_WARNINGS:
+        return replace(author, warnings=warnings)
+    if isinstance(author, m.VIPCustomer):
+        return m.RegisteredCustomer(
+            **(
+                asdict(author)
+                | {"warnings": 0, "purchase_count": 0, "amount_paid": 0.0}
+            )
+        )
+    return replace(
+        author, warnings=warnings, status=m.SUSPENDED, suspend_reason=m.WARNINGS
+    )
 
-        if not blocked:
-            comment.text = filtered_text
-            comment.status = m.SHOWN
-            store.save_comment(comment)
-            return m.SHOWN
 
-        comment.status = m.BLOCKED
-
-        # Visitors have no account to receive a warning.
-        if comment.user_id is None:
-            return m.BLOCKED
-
+def moderate(comment: m.Comment, store: Store | None = None) -> str:
+    """Moderate a comment, saving visible text or applying an account warning."""
+    store = store or Store()
+    with store.locked():
         author = store.get_user(comment.user_id)
-
-        if author is None:
-            return m.BLOCKED
-
-        if not isinstance(author, m.RegisteredCustomer):
-            return m.BLOCKED
-
-        author.warnings += 1
-
-        if author.warnings > config.MAX_WARNINGS:
-
-            if isinstance(author, m.VIPCustomer):
-                author.__class__ = m.RegisteredCustomer
-                author.warnings = 0
-                author.purchase_count = 0
-                author.amount_paid = 0.0
-
-            else:
-                author.status = m.SUSPENDED
-                author.suspend_reason = m.WARNINGS
-
-        store.save_user(author)
-
-        return m.BLOCKED
+        customer = assess_comment(comment, store.load_taboo().words, author)
+        if comment.status == m.SHOWN:
+            store.save_comment(comment)
+        elif customer is not None:
+            store.save_user(customer)
+    return comment.status
