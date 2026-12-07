@@ -5,7 +5,7 @@ import streamlit as st
 from core.auth import AuthError
 from core.auth.service import AuthService
 from core.models import RC, SU, VC
-from core.session import current_user
+from core.session import current_user, log_in, log_out
 from core.store import Store
 
 ROLE_NAMES = {RC: "registered customer", VC: "VIP customer", SU: "store manager"}
@@ -28,10 +28,7 @@ user = current_user(store)
 
 if user is not None:
     st.success(f"Logged in as **{user.name}** ({ROLE_NAMES[user.role]}).")
-    if st.button("Log out", type="primary"):
-        st.session_state.pop("user_id", None)
-        st.session_state["access_message"] = "You have logged out."
-        go_home()
+    st.button("Log out", type="primary", on_click=log_out)
     st.stop()
 
 st.write(
@@ -56,7 +53,7 @@ if st.button("Log in", type="primary", disabled=photo is None and clip is None):
     except Exception as error:  # noqa: BLE001
         st.error(f"Login is unavailable right now: {error}")
     else:
-        st.session_state["user_id"] = user.user_id
+        log_in(user.user_id)
         go_home()
 
 st.page_link("pages/8_Register.py", label="New here? Register")

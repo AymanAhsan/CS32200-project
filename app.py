@@ -5,7 +5,7 @@ from pathlib import Path
 import streamlit as st
 
 from core.models import SU, VC, RegisteredCustomer
-from core.session import current_user, render_dev_switcher
+from core.session import current_user, render_account_status, render_dev_switcher
 from core.store import Store, StoreError
 
 try:
@@ -97,10 +97,9 @@ def main() -> None:
             for stem, title in entries.items():
                 path = f"pages/{stem}.py"
                 if (ROOT / path).is_file():
-                    visible = (
-    stem != "2_Book"
-    and (group != "Administration" or (user and user.role == SU))
-)
+                    visible = stem != "2_Book" and (
+                        group != "Administration" or (user and user.role == SU)
+                    )
                     groups.setdefault(group, []).append(
                         st.Page(
                             path,
@@ -108,7 +107,9 @@ def main() -> None:
                             visibility="visible" if visible else "hidden",
                         )
                     )
-        st.navigation(groups).run()
+        navigation = st.navigation(groups)
+        render_account_status(store, home_page)
+        navigation.run()
     except StoreError as error:
         st.error(str(error))
 
