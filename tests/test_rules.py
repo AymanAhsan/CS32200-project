@@ -1,6 +1,7 @@
 
 """Boundary tests for Smart Bookstore business rules."""
 
+from dataclasses import asdict
 from typing import ClassVar
 
 import pytest
@@ -131,14 +132,21 @@ class TestCheckPromotion:
         assert isinstance(customer, m.RegisteredCustomer)
         assert not isinstance(customer, m.VIPCustomer)
 
-    def test_four_purchases_promotes(self):
+    def test_four_purchases_returns_new_vip_and_preserves_original(self):
         customer = m.RegisteredCustomer(
-            "rc1", "Alice", purchase_count=4
+            "rc1", "Alice", balance=125.50, warnings=1, purchase_count=4, amount_paid=80
         )
+        original = asdict(customer)
 
-        check_promotion(customer)
+        promoted = check_promotion(customer)
 
-        assert isinstance(customer, m.VIPCustomer)
+        assert promoted is not customer
+        assert type(customer) is m.RegisteredCustomer
+        assert customer.role == m.RC
+        assert asdict(customer) == original
+        assert type(promoted) is m.VIPCustomer
+        assert promoted.role == m.VC
+        assert asdict(promoted) == original
 
     def test_exactly_200_dollars_not_promoted(self):
         customer = m.RegisteredCustomer(
@@ -154,9 +162,7 @@ class TestCheckPromotion:
             "rc1", "Alice", amount_paid=200.01
         )
 
-        check_promotion(customer)
-
-        assert isinstance(customer, m.VIPCustomer)
+        assert isinstance(check_promotion(customer), m.VIPCustomer)
 
     def test_either_condition_is_enough(self):
         customer = m.RegisteredCustomer(
@@ -165,9 +171,7 @@ class TestCheckPromotion:
             amount_paid=0,
         )
 
-        check_promotion(customer)
-
-        assert isinstance(customer, m.VIPCustomer)
+        assert isinstance(check_promotion(customer), m.VIPCustomer)
 
     def test_both_conditions_not_required(self):
         customer = m.RegisteredCustomer(
@@ -176,9 +180,7 @@ class TestCheckPromotion:
             amount_paid=201,
         )
 
-        check_promotion(customer)
-
-        assert isinstance(customer, m.VIPCustomer)
+        assert isinstance(check_promotion(customer), m.VIPCustomer)
 
     def test_vip_stays_vip(self):
         customer = m.VIPCustomer(
@@ -187,9 +189,7 @@ class TestCheckPromotion:
             amount_paid=0,
         )
 
-        check_promotion(customer)
-
-        assert isinstance(customer, m.VIPCustomer)
+        assert isinstance(check_promotion(customer), m.VIPCustomer)
 
 
 # ---------------------------------------------------------------------------

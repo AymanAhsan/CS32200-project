@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 from collections.abc import Iterable
-from dataclasses import replace
+from dataclasses import asdict, replace
 
 from core import config
 from core import models as m
@@ -37,30 +37,17 @@ def compute_cost(subtotal: float, customer: m.RegisteredCustomer):
         config.FINE if cost > customer.balance else 0.0,
     )
 
-def check_promotion(customer: m.RegisteredCustomer):
-    """Promote an active RC to VC after more than 3 purchases or more than $200 paid.
-
-    The customer object is updated in place and returned.
-    """
-
-    if customer.status != m.ACTIVE:
+def check_promotion(customer: m.RegisteredCustomer) -> m.RegisteredCustomer:
+    """Return the updated membership after a completed purchase."""
+    if customer.status != m.ACTIVE or isinstance(customer, m.VIPCustomer):
         return customer
-
-    if isinstance(customer, m.VIPCustomer):
-        return customer
-
-    if not isinstance(customer, m.RegisteredCustomer):
-        return customer
-
-    eligible = (
+    if (
         customer.purchase_count > config.PROMOTION_PURCHASES
         or customer.amount_paid > config.PROMOTION_AMOUNT
-    )
-
-    if eligible:
-        customer.__class__ = m.VIPCustomer
-
+    ):
+        return m.VIPCustomer(**asdict(customer))
     return customer
+
 
 def reopen_account(customer: m.RegisteredCustomer):
     """Return a fresh active record if its suspension can be lifted."""
