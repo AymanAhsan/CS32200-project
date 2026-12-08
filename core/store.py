@@ -508,6 +508,38 @@ class Store:
             return
         if all(r["user_id"] != user_id for r in self._records("users")):
             raise StoreError(f"No such user: {user_id}")
+    
+    # --- Book text for Creative Read Aloud -------------------------------------
+
+    def save_book_text(self, book_id: str, text: str) -> None:
+        """Save a retrieved book's full text under data/texts/."""
+        if not valid_id(book_id):
+            raise StoreError("That book id is not valid")
+        if not text or not text.strip():
+            raise StoreError("Book text cannot be empty")
+
+        with self._lock:
+            self._require_book(book_id)
+            relative = f"texts/{book_id}.txt"
+            target = self.path(relative)
+            _atomic_write(target, text.encode("utf-8"))
+
+    def load_book_text(self, book_id: str) -> str | None:
+        """Load a book's saved text, or return None if it has not been retrieved."""
+        if not valid_id(book_id):
+            raise StoreError("That book id is not valid")
+
+        with self._lock:
+            self._require_book(book_id)
+            target = self.path(f"texts/{book_id}.txt")
+
+            if not target.exists():
+                return None
+
+            try:
+                return target.read_text(encoding="utf-8")
+            except (OSError, UnicodeError) as error:
+                raise StoreError("The saved book text is unreadable") from error
 
     # --- Ratings, comments, lists, taboo words --------------------------------
 
