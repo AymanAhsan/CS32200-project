@@ -4,8 +4,9 @@ from os import getenv
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = ROOT_DIR / "data"
-MODELS_DIR = ROOT_DIR / "models"  # trained face/voice weights (gitignored)
+DEMO_DIR = getenv("BOOKSTORE_DEMO_DIR")
+DATA_DIR = Path(DEMO_DIR).resolve() / "data" if DEMO_DIR else ROOT_DIR / "data"
+MODELS_DIR = DATA_DIR.parent / "models"  # trained face/voice weights (gitignored)
 
 # Opt in locally before biometric login is available. Leave off for the demo.
 DEV_MODE = getenv("BOOKSTORE_DEV_MODE") == "1"

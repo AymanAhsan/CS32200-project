@@ -74,6 +74,15 @@ python scripts/seed_users.py --force   # starting accounts, taboo list, book lis
 python scripts/fetch_books.py          # catalogue and covers from Project Gutenberg
 ```
 
+To remove every account, including the store manager, run this from the project root:
+
+```bash
+python scripts/clear_accounts.py
+```
+
+This empties `data/users.json`. Biometric samples, trained models, and order history stay on disk.
+If `BOOKSTORE_DEMO_DIR` is set, the command uses that directory's `data/` folder.
+
 ## 4. Enroll faces and voices
 
 Face and voice samples are personal data: they stay in `data/faces/`, `data/voices/` and `models/`, which are never committed.
@@ -114,11 +123,11 @@ Leave it **off** for the demo.
 
 Install [eSpeak NG](https://github.com/espeak-ng/espeak-ng) to generate narration locally.
 
-- Windows — install the MSI from the [eSpeak NG releases](https://github.com/espeak-ng/espeak-ng/releases) and add the folder containing `espeak-ng.exe` to `PATH`.
+- Windows — install the MSI from the [eSpeak NG releases](https://github.com/espeak-ng/espeak-ng/releases). Read Aloud checks `PATH`, the active Python environment's `eSpeak NG` folder, and the standard Program Files locations for `espeak-ng.exe`. For a custom install location, add its folder to `PATH` and restart Streamlit from a new terminal.
 - macOS — run `brew install espeak-ng`.
 - Debian or Ubuntu — run `sudo apt install espeak-ng`.
 
-Start Streamlit after updating `PATH`. Choose **Read aloud** in the sidebar, pick a book and section, and select **Generate narration**. Bundled and previously downloaded texts work offline. A Gutenberg title outside the local cache needs an internet connection for the first download.
+In Streamlit, choose **Read aloud** in the sidebar, pick a book and section, and select **Generate narration**. Bundled and previously downloaded texts work offline. A Gutenberg title outside the local cache needs an internet connection for the first download.
 
 ## 6. Demo
 

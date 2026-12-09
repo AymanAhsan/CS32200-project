@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
+import sys
 from itertools import pairwise
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -220,6 +222,23 @@ def prepare_chapter_for_narration(chapter: dict) -> str:
     return text.strip()
 
 
+def _find_espeak_ng() -> str | None:
+    executable = shutil.which("espeak-ng")
+    if executable or sys.platform != "win32":
+        return executable
+
+    install_roots = [Path(sys.prefix)]
+    for variable in ("ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"):
+        if folder := os.environ.get(variable):
+            install_roots.append(Path(folder))
+
+    for root in install_roots:
+        candidate = root / "eSpeak NG" / "espeak-ng.exe"
+        if candidate.is_file():
+            return str(candidate)
+    return None
+
+
 def generate_chapter_audio(
     chapter: dict, output_path: str | Path, rate: int = 170
 ) -> None:
@@ -230,7 +249,7 @@ def generate_chapter_audio(
     if rate <= 0:
         raise ValueError("Speaking rate must be positive.")
 
-    executable = shutil.which("espeak-ng")
+    executable = _find_espeak_ng()
     if executable is None:
         raise RuntimeError("Install eSpeak NG and make sure espeak-ng is on your PATH.")
 

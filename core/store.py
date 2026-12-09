@@ -184,6 +184,18 @@ class Store:
             raise StoreError("Path is outside the data directory")
         return full
 
+    def copy_catalogue_assets(self, destination: Store) -> None:
+        """Copy the catalogue and reference texts into a fresh store."""
+        with self.locked():
+            for name in ("books.json", "images.json"):
+                source = self.path(name)
+                if source.is_file():
+                    shutil.copy2(source, destination.path(name))
+            for name in ("covers", "figures", "texts", "rag"):
+                source = self.path(name)
+                if source.is_dir():
+                    shutil.copytree(source, destination.path(name))
+
     # --- Transactions ---------------------------------------------------------
 
     def _transaction(self, writes: Mapping[Path, bytes]) -> None:

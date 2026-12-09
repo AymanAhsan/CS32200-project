@@ -10,6 +10,7 @@ __pycache__/
 /data/faces/
 /data/voices/
 /models/
+/.demo/
 *.pt
 
 # Rebuildable indexes

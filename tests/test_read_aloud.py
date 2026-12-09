@@ -80,8 +80,21 @@ def test_generate_audio_with_local_engine(monkeypatch, tmp_path):
     assert output.read_bytes().startswith(b"RIFF")
 
 
-def test_generate_audio_reports_missing_engine(monkeypatch, tmp_path):
+@pytest.mark.parametrize("install_root", ["venv", "program_files"])
+def test_finds_windows_engine_outside_path(monkeypatch, tmp_path, install_root):
+    executable = tmp_path / install_root / "eSpeak NG" / "espeak-ng.exe"
+    executable.parent.mkdir(parents=True)
+    executable.touch()
     monkeypatch.setattr(read_aloud.shutil, "which", Mock(return_value=None))
+    monkeypatch.setattr(read_aloud.sys, "platform", "win32")
+    monkeypatch.setattr(read_aloud.sys, "prefix", str(tmp_path / "venv"))
+    monkeypatch.setenv("ProgramW6432", str(tmp_path / "program_files"))
+
+    assert read_aloud._find_espeak_ng() == str(executable)
+
+
+def test_generate_audio_reports_missing_engine(monkeypatch, tmp_path):
+    monkeypatch.setattr(read_aloud, "_find_espeak_ng", Mock(return_value=None))
 
     with pytest.raises(RuntimeError, match="Install eSpeak NG"):
         read_aloud.generate_chapter_audio(

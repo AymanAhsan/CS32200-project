@@ -8,7 +8,7 @@ import requests
 
 from core import models as m
 from core.store import Store
-from scripts import fetch_books, seed_users
+from scripts import fetch_books, seed_demo, seed_users
 
 JPEG = b"\xff\xd8\xff fake"
 AUSTEN = "Austen, Jane, 1775-1817"
@@ -203,3 +203,39 @@ def test_seed_is_safe_to_repeat(tmp_path):
     assert seed_users.seed(store, force=True)
     assert store.get_user("rc1").balance == 100
     assert store.load_taboo().words
+
+
+def test_seed_demo_creates_independent_presentation_data(tmp_path):
+    source = Store(tmp_path / "source")
+    for book_id in ("gb1342", "gb98", "gb84"):
+        source.save_book(
+            {
+                "book_id": book_id,
+                "title": book_id,
+                "author": "Demo author",
+                "category": "literature",
+                "price": 5,
+                "cover": (JPEG, "jpg"),
+            }
+        )
+    source.replace_users([m.RegisteredCustomer("existing", "Existing")])
+    source.save_rating(m.Rating(None, "gb84", 4), weight=1.0)
+
+    directory = tmp_path / "demo"
+    seed_demo.seed_demo(source, directory)
+    demo = Store(directory / "data")
+
+    assert [user.user_id for user in demo.load("users")] == ["su1", "rc1", "rc2", "vc1"]
+    assert demo.get_user("rc1").balance == 100
+    assert demo.get_user("rc2").balance == 20
+    assert demo.get_user("vc1").warnings == 0
+    assert demo.get_user(seed_demo.REGISTRATION_ID) is None
+    assert [rating.stars for rating in demo.load_ratings("gb1342")] == [5, 5, 5]
+    assert [rating.stars for rating in demo.load_ratings("gb98")] == [1, 1, 1]
+    assert demo.load_ratings("gb84") == []
+    assert demo.path(demo.get_book("gb84").cover_path).read_bytes() == JPEG
+    assert demo.load("orders") == []
+    assert source.get_user("existing") is not None
+    assert len(source.load_ratings("gb84")) == 1
+    with pytest.raises(FileExistsError, match="already exists"):
+        seed_demo.seed_demo(source, directory)

@@ -17,7 +17,29 @@ $env:BOOKSTORE_DEV_MODE = "1"
 
 ## Present the integrated app
 
-Use a fresh demo copy of the seeded data and launch with `BOOKSTORE_DEV_MODE` unset. Rehearse on the presentation laptop after the team has enrolled the four seeded accounts, set up both Ollama models, prepared a picture-search fixture and rebuilt the indexes. Keep an unenrolled teammate ready for registration and a separate unenrolled participant ready to demonstrate a rejected login.
+### Prepare the demo data
+
+From the project root in PowerShell, with your Python environment active:
+
+```powershell
+python scripts/seed_demo.py .demo/baseline
+$env:BOOKSTORE_DEMO_DIR = (Resolve-Path .demo/baseline).Path
+```
+
+This creates `su1`, `rc1` ($100), `rc2` ($20), and `vc1` ($250), with no purchases or warnings. *Pride and Prejudice* starts with three 5-star visitor ratings and *A Tale of Two Cities* starts with three 1-star visitor ratings. Submit a fourth matching rating for each during the demo. *Frankenstein* starts unrated. Use `demo_guest` for live **Register**, then sign in with the same biometric method. Keep that participant unenrolled during setup.
+
+With `BOOKSTORE_DEMO_DIR` pointing at the baseline, enroll and train the four seeded accounts using the [README enrollment instructions](../README.md#4-enroll-faces-and-voices). Set up both Ollama models, run `python -m core.chat.rag`, and run one picture search with your prepared image to warm the index. Keep the baseline as your starting point once those checks are done.
+
+For rehearsal, copy the baseline to a new directory and launch Streamlit against the copy:
+
+```powershell
+Copy-Item -LiteralPath .demo/baseline -Destination .demo/rehearsal -Recurse
+$env:BOOKSTORE_DEMO_DIR = (Resolve-Path .demo/rehearsal).Path
+Remove-Item Env:BOOKSTORE_DEV_MODE -ErrorAction SilentlyContinue
+python -m streamlit run app.py
+```
+
+For presentation day, repeat these commands with a new destination such as `.demo/presentation`. Each copy has its own data and trained model files, so the onstage registration can use `demo_guest` again. Keep the demo directories local to the laptop because enrolled copies contain biometric samples. Unset `BOOKSTORE_DEMO_DIR` in PowerShell to return to the regular store.
 
 | Use case | Walkthrough |
 | --- | --- |
@@ -30,10 +52,10 @@ Use a fresh demo copy of the seeded data and launch with `BOOKSTORE_DEV_MODE` un
 | UC-10 · Manage accounts | Have `su1` reopen `rc2` after the deposit. Log back in as `rc2` and verify the order. Show a customer depositing into their own account. |
 | UC-07 · Rating | Rate a book as someone who bought it. Show that a rating saves with an empty comment and how purchaser weighting affects the average. |
 | UC-08 · Moderation | On a fresh `vc1` account, use three configured taboo words in one comment to show masking. Post three comments with four taboo words each. Show the warning count and verify that the third warning demotes VIP to RC and resets warnings and purchase totals. |
-| UC-09 · Add book | As `su1`, add a book with a cover and find it by title after the indexes rebuild. Try the same title and author again to demonstrate duplicate validation. |
-| UC-11 · Reports | Prepare two non-purchased titles with three ratings of 5 and three ratings of 1, respectively. Add a fourth matching rating to each during the walkthrough. Show the to-order and no-order lists and the finance totals as `su1`. |
+| UC-09 · Add book | As `su1`, add a book with a cover and find it by title with **Keyword Search**. Try the same title and author again to demonstrate duplicate validation. |
+| UC-11 · Reports | Add a fourth 5-star rating to *Pride and Prejudice* and a fourth 1-star rating to *A Tale of Two Cities*. Show the to-order and no-order lists and the finance totals as `su1`. |
 | UC-12 · Read aloud | Open **Read aloud**, choose a bundled Gutenberg title, and select a section. Generate narration and play it. Change the narration speed and generate it again. See the [offline read-aloud setup](../README.md#set-up-offline-read-aloud). |
-| UC-13 · Register | Have the unenrolled teammate register with a fresh ID and the required samples. Log in as the new customer and confirm the starting balance is $0.00. |
+| UC-13 · Register | Have the unenrolled teammate register as `demo_guest` with three usable face photos or three usable voice clips. Log in as the new customer and confirm the starting balance is $0.00. |
 
 ## Integration points
 

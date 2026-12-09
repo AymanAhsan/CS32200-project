@@ -47,5 +47,27 @@
     "status": "active",
     "suspend_reason": null,
     "role": "RC"
+  },
+  {
+    "user_id": "ayyman",
+    "name": "ayman",
+    "balance": -36.97,
+    "warnings": 0,
+    "purchase_count": 1,
+    "amount_paid": 35.97,
+    "status": "suspended",
+    "suspend_reason": "balance",
+    "role": "RC"
+  },
+  {
+    "user_id": "bob",
+    "name": "bob",
+    "balance": 0.0,
+    "warnings": 0,
+    "purchase_count": 0,
+    "amount_paid": 0.0,
+    "status": "active",
+    "suspend_reason": null,
+    "role": "RC"
   }
 ]
