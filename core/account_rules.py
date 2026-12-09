@@ -165,6 +165,14 @@ def _word_tokens(text: str) -> list[str]:
     return re.findall(r"\b[\w']+\b", text, flags=re.UNICODE)
 
 
+def normalize_taboo_word(word: str) -> str:
+    """Normalize an entry that moderation can match as a single word."""
+    word = word.strip().casefold()
+    if _word_tokens(word) != [word]:
+        raise ValueError(f"Use one matchable taboo word per line. Invalid entry: {word!r}")
+    return word
+
+
 def count_in(
     text: str,
     words: Iterable[str] | None = None,
