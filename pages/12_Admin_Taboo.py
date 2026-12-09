@@ -5,23 +5,20 @@ from __future__ import annotations
 import streamlit as st
 
 from core import models as m
-from core.store import Store, StoreError
+from core.account_rules import normalize_taboo_word
 from core.session import require_role
+from core.store import Store, StoreError
 
 
 def _normalise_words(raw_text: str) -> tuple[set[str], int]:
-    """Return unique, lowercase words and the number of duplicate entries."""
+    """Return unique, case-insensitive words and the number of duplicate entries."""
     words: set[str] = set()
     duplicates = 0
 
     for line in raw_text.splitlines():
-        word = line.strip().lower()
-        if not word:
+        if not line.strip():
             continue
-        if any(character.isspace() for character in word):
-            raise ValueError(
-                f"Use one taboo word per line. Invalid entry: {word!r}"
-            )
+        word = normalize_taboo_word(line)
         if word in words:
             duplicates += 1
         words.add(word)
@@ -34,9 +31,7 @@ def main() -> None:
     require_role("SU")
 
     st.title("Taboo Word List")
-    st.caption(
-        "Maintain the words checked by the comment-moderation system. "
-    )
+    st.caption("Maintain the words checked by the comment-moderation system. ")
 
     store = Store()
 
@@ -67,7 +62,7 @@ def main() -> None:
             store.save_taboo(m.TabooList(words))
         except ValueError as error:
             st.error(str(error))
-        except StoreError as error:
+        except (StoreError, OSError) as error:
             st.error(f"Could not save the taboo list: {error}")
         else:
             st.success(f"Taboo list saved. {len(words)} unique word(s) stored.")

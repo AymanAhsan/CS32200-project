@@ -5,8 +5,8 @@ from __future__ import annotations
 import streamlit as st
 
 from core import account_rules
-from core.store import Store, StoreError
 from core.session import require_role
+from core.store import Store, StoreError
 
 
 def _book_rows(books, book_ids: list[str]) -> list[dict[str, str]]:
@@ -17,19 +17,23 @@ def _book_rows(books, book_ids: list[str]) -> list[dict[str, str]]:
     for book_id in book_ids:
         book = books_by_id.get(book_id)
         if book is None:
-            rows.append({
-                "Title": "Book no longer in catalogue",
-                "Author": "—",
-                "Category": "—",
-                "Book ID": book_id,
-            })
+            rows.append(
+                {
+                    "Title": "Book no longer in catalogue",
+                    "Author": "—",
+                    "Category": "—",
+                    "Book ID": book_id,
+                }
+            )
         else:
-            rows.append({
-                "Title": book.title,
-                "Author": book.author,
-                "Category": book.category,
-                "Book ID": book.book_id,
-            })
+            rows.append(
+                {
+                    "Title": book.title,
+                    "Author": book.author,
+                    "Category": book.category,
+                    "Book ID": book.book_id,
+                }
+            )
     return rows
 
 
@@ -69,7 +73,9 @@ def main() -> None:
             elif classification == account_rules.TO_ORDER:
                 to_order_ids.append(book.book_id)
 
-        finance = store.load("finance")
+        with store.locked():
+            store.load("orders")  # An unreadable order history invalidates the summary.
+            finance = store.load("finance")
 
     except StoreError as error:
         st.error(f"Could not load the reports: {error}")
