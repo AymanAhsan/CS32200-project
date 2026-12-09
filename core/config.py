@@ -59,3 +59,4 @@ CHAT_MAX_BOOKS = 8  # catalogue books put in a chat prompt (keeps prompts short)
 # Allowed upload types
 IMAGE_EXTENSIONS = frozenset({"jpg", "jpeg", "png"})
 AUDIO_EXTENSIONS = frozenset({"wav", "mp3", "ogg", "webm", "m4a"})
+
