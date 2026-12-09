@@ -5,18 +5,18 @@ from pathlib import Path
 
 import streamlit as st
 
-from core.store import Store, StoreError
 from core.read_aloud import (
-    get_book_text,
     clean_book_text,
-    identify_chapters,
     generate_chapter_audio,
+    get_book_text,
+    identify_chapters,
 )
+from core.store import Store, StoreError
 
 
 def main() -> None:
     st.title("Creative Read Aloud")
-    st.write("Choose a book and listen to it chapter by chapter.")
+    st.write("Choose a book and listen to it section by section.")
 
     store = Store()
 
@@ -33,8 +33,7 @@ def main() -> None:
         "Choose a book",
         options=list(book_lookup.keys()),
         format_func=lambda book_id: (
-            f"{book_lookup[book_id].title} — "
-            f"{book_lookup[book_id].author}"
+            f"{book_lookup[book_id].title} — {book_lookup[book_id].author}"
         ),
     )
 
@@ -53,17 +52,13 @@ def main() -> None:
         st.error(str(error))
         return
 
-    if not chapters:
-        st.warning("No chapters could be identified in this book.")
-        return
-
-    st.success(f"{len(chapters)} chapters available.")
+    st.success(f"{len(chapters)} section(s) available.")
 
     # Let the reader select a chapter.
     chapter_index = st.selectbox(
-        "Choose a chapter",
+        "Choose a section",
         options=range(len(chapters)),
-        format_func=lambda index: chapters[index]["heading"],
+        format_func=lambda index: f"{index + 1}. {chapters[index]['heading']}",
     )
 
     selected_chapter = chapters[chapter_index]
@@ -76,29 +71,26 @@ def main() -> None:
         format_func=lambda value: f"{value} words/min",
     )
 
-    st.caption("Voice: Aria (English - United States)")
-
     audio_selection = (
         selected_book_id,
         selected_chapter["number"],
         speed,
     )
 
-    # Generate MP3 audio when requested.
+    # Generate WAV audio when requested.
     if st.button("Generate narration", type="primary"):
-        with st.spinner("Generating chapter narration..."):
+        with st.spinner("Generating narration..."):
             try:
                 with tempfile.TemporaryDirectory() as temp_dir:
-                    mp3_path = Path(temp_dir) / "chapter.mp3"
+                    wav_path = Path(temp_dir) / "narration.wav"
 
                     generate_chapter_audio(
                         selected_chapter,
-                        str(mp3_path),
-                        voice="en-US-AriaNeural",
+                        wav_path,
                         rate=speed,
                     )
 
-                    audio_bytes = mp3_path.read_bytes()
+                    audio_bytes = wav_path.read_bytes()
 
                 st.session_state["read_aloud_audio"] = audio_bytes
                 st.session_state["read_aloud_selection"] = audio_selection
@@ -111,20 +103,15 @@ def main() -> None:
     # Display the audio player if the selected settings match the audio.
     saved_selection = st.session_state.get("read_aloud_selection")
 
-    if (
-        saved_selection == audio_selection
-        and "read_aloud_audio" in st.session_state
-    ):
-        st.subheader("Chapter playback")
+    if saved_selection == audio_selection and "read_aloud_audio" in st.session_state:
+        st.subheader("Narration playback")
 
         st.audio(
             st.session_state["read_aloud_audio"],
-            format="audio/mp3",
+            format="audio/wav",
         )
 
-        st.caption(
-            "Use the audio player's controls to play, pause, or stop playback."
-        )
+        st.caption("Use the audio player to play, pause, or seek.")
 
 
 if __name__ == "__main__":

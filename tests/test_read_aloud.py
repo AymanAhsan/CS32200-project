@@ -1,127 +1,100 @@
+"""Tests for local text retrieval, section parsing, and offline narration."""
 
-"""Test the Creative Read Aloud text retrieval and chapter identification."""
+import subprocess
+from pathlib import Path
+from unittest.mock import Mock
 
-from core.store import Store, StoreError
-from core.read_aloud import (
-    get_book_text,
-    clean_book_text,
-    identify_chapters,
-    prepare_chapter_for_narration,
+import pytest
+
+from core import read_aloud
+from core.store import Store
+
+DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+
+
+def test_get_book_text_uses_bundled_cache(monkeypatch):
+    download = Mock(side_effect=AssertionError("Cached text must work offline"))
+    monkeypatch.setattr(read_aloud, "urlopen", download)
+    store = Store(DATA_DIR)
+
+    text = read_aloud.get_book_text(store, "gb1342")
+
+    assert text == store.load_book_text("gb1342")
+    chapters = read_aloud.identify_chapters(read_aloud.clean_book_text(text))
+    assert len(chapters) == 61
+    assert (
+        "CHAPTER"
+        not in read_aloud.prepare_chapter_for_narration(chapters[1])[:10].upper()
+    )
+    download.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("book_id", "count", "first_heading", "first_passage"),
+    [
+        ("gb46", 5, "STAVE I:", "Marley was dead"),
+        ("gb1514", 5, "ACT I", "Now, fair Hippolyta"),
+        ("gb2542", 3, "ACT I", "Hide the Christmas Tree"),
+        ("gb76", 43, "CHAPTER I.", "You don"),
+        ("gb244", 14, "CHAPTER I.", "In the year 1878"),
+        ("gb1080", 1, "Full text", "melancholy object"),
+    ],
 )
+def test_identify_sections_in_bundled_books(
+    book_id, count, first_heading, first_passage
+):
+    text = (DATA_DIR / "texts" / f"{book_id}.txt").read_text(encoding="utf-8")
+
+    sections = read_aloud.identify_chapters(read_aloud.clean_book_text(text))
+
+    assert len(sections) == count
+    assert sections[0]["heading"].startswith(first_heading)
+    assert sections[-1]["number"] == count
+    narration = read_aloud.prepare_chapter_for_narration(sections[0])
+    assert first_passage.casefold() in narration.casefold()
+    if first_heading != "Full text":
+        assert not narration.casefold().startswith(first_heading.casefold())
 
 
-def main():
-    store = Store()
-    book_id = "gb1342"
+def test_generate_audio_with_local_engine(monkeypatch, tmp_path):
+    output = tmp_path / "chapter.wav"
+    executable = tmp_path / "espeak-ng"
+    (tmp_path / "espeak-ng-data").mkdir()
+    monkeypatch.setattr(read_aloud.shutil, "which", Mock(return_value=str(executable)))
 
-    try:
-        # TEST 1: Check that the book exists in the catalog.
-        book = store.get_book(book_id)
+    def synthesize(command, *, input, capture_output, check, timeout):
+        assert command[0] == str(executable)
+        assert f"--path={tmp_path}" in command
+        assert "--stdin" in command
+        assert command[command.index("-s") + 1] == "190"
+        assert command[command.index("-w") + 1] == str(output)
+        assert input == b"Read me aloud."
+        assert capture_output and check and timeout > 0
+        output.write_bytes(b"RIFF" + bytes(64))
 
-        if book is None:
-            print("FAILED: Book not found in the bookstore catalog.")
-            return
+    monkeypatch.setattr(read_aloud.subprocess, "run", synthesize)
+    read_aloud.generate_chapter_audio(
+        {"text": "Chapter I.\n\nRead me aloud."}, output, rate=190
+    )
 
-        print("TEST 1 PASSED: Book found.")
-        print("Title:", book.title)
-        print("Author:", book.author)
-
-        # TEST 2: Retrieve the book text.
-        text = get_book_text(store, book_id)
-
-        if not text.strip():
-            print("FAILED: Retrieved text is empty.")
-            return
-
-        print("\nTEST 2 PASSED: Text retrieved.")
-        print("Character count:", len(text))
-
-        # TEST 3: Check that the text was saved.
-        saved_text = store.load_book_text(book_id)
-
-        if saved_text != text:
-            print("FAILED: Saved text does not match retrieved text.")
-            return
-
-        print("\nTEST 3 PASSED: Text saved and loaded correctly.")
-
-        # TEST 4: Clean Gutenberg header and footer.
-        cleaned_text = clean_book_text(text)
-
-        if not cleaned_text.strip():
-            print("FAILED: Cleaned text is empty.")
-            return
-
-        print("\nTEST 4 PASSED: Book text cleaned.")
-        print("Original characters:", len(text))
-        print("Cleaned characters:", len(cleaned_text))
-
-        print("\nBeginning of cleaned text:")
-        print(cleaned_text[:500])
-
-        # TEST 5: Identify and split chapters.
-        chapters = identify_chapters(cleaned_text)
-
-        if not chapters:
-            print("\nFAILED: No chapters were identified.")
-            return
-
-        print("\nTEST 5 PASSED: Chapter identification completed.")
-        print("Chapters found:", len(chapters))
-
-        # Display the first five chapters.
-        print("\nFIRST FIVE CHAPTERS")
-
-        for chapter in chapters[:5]:
-            print("\n------------------------------")
-            print("Chapter number:", chapter["number"])
-            print("Heading:", chapter["heading"])
-            print("Text preview:")
-            print(chapter["text"][:200])
-
-        # TEST 6: Prepare Chapter I for narration.
-        first_chapter = chapters[0]
-        narration_text = prepare_chapter_for_narration(first_chapter)
-
-        print("\nTEST 6: CHAPTER PREPARATION")
-        print("Chapter:", first_chapter["heading"])
-        print("Narration character count:", len(narration_text))
-
-        print("\nNarration preview:")
-        print(narration_text[:1000])
-
-        print("\nALL TESTS PASSED!")
-
-    except StoreError as error:
-        print("\nTEST FAILED:", error)
-
-    except ValueError as error:
-        print("\nTEST FAILED:", error)
+    assert output.read_bytes().startswith(b"RIFF")
 
 
-if __name__ == "__main__":
-    main()
+def test_generate_audio_reports_missing_engine(monkeypatch, tmp_path):
+    monkeypatch.setattr(read_aloud.shutil, "which", Mock(return_value=None))
 
-'''
-
-        # TEST 7: Generate Chapter I audio.
-        print("\nTEST 7: AUDIO GENERATION")
-
-        output_path = "chapter_1.mp3"
-
-        generate_chapter_audio(first_chapter, output_path)
-
-        print("TEST 7 PASSED: Audio generated.")
-        print("Saved audio to:", output_path)
-
-    except StoreError as error:
-        print("\nTEST FAILED:", error)
-
-    except ValueError as error:
-        print("\nTEST FAILED:", error)
+    with pytest.raises(RuntimeError, match="Install eSpeak NG"):
+        read_aloud.generate_chapter_audio(
+            {"text": "Read me aloud."}, tmp_path / "out.wav"
+        )
 
 
-if __name__ == "__main__":
-    main()
+def test_generate_audio_reports_engine_failure(monkeypatch, tmp_path):
+    monkeypatch.setattr(read_aloud.shutil, "which", Mock(return_value="espeak-ng"))
+    error = subprocess.CalledProcessError(1, ["espeak-ng"])
+    monkeypatch.setattr(read_aloud.subprocess, "run", Mock(side_effect=error))
 
-'''
+    with pytest.raises(RuntimeError, match="could not generate"):
+        read_aloud.generate_chapter_audio(
+            {"text": "Read me aloud."}, tmp_path / "out.wav"
+        )

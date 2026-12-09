@@ -1,19 +1,29 @@
-
 """Retrieve and cache book text for the Creative Read Aloud feature."""
 
 from __future__ import annotations
 
 import re
-import asyncio
-
+import shutil
+import subprocess
+from itertools import pairwise
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from core.store import Store, StoreError
 
-
 GUTENBERG_URL = "https://www.gutenberg.org/ebooks/{ebook_id}.txt.utf-8"
 DOWNLOAD_TIMEOUT = 30
+NARRATION_TIMEOUT = 120
+_SECTION_HEADING = re.compile(
+    r"^[ \t]*(?P<kind>CHAPTER|ACT|STAVE)[ \t]+"
+    r"(?P<number>[IVXLCDM]+|\d+|THE[ \t]+LAST)"
+    r"(?:\.?[ \t]*\]?|[ \t]*:[^\n]+)[ \t]*$",
+    re.IGNORECASE | re.MULTILINE,
+)
+_CONTENTS_HEADING = re.compile(
+    r"^[ \t]*(?:TABLE OF )?CONTENTS\.?[ \t]*$", re.IGNORECASE | re.MULTILINE
+)
 
 
 def get_book_text(store: Store, book_id: str) -> str:
@@ -32,9 +42,7 @@ def get_book_text(store: Store, book_id: str) -> str:
     # This retrieval method currently supports Project Gutenberg books.
     match = re.fullmatch(r"gb(\d+)", book_id)
     if match is None:
-        raise StoreError(
-            "This book does not have a supported Project Gutenberg ID"
-        )
+        raise StoreError("This book does not have a supported Project Gutenberg ID")
 
     ebook_id = match.group(1)
     url = GUTENBERG_URL.format(ebook_id=ebook_id)
@@ -83,14 +91,14 @@ def get_book_text(store: Store, book_id: str) -> str:
 def clean_book_text(text: str) -> str:
     """Remove Project Gutenberg boilerplate while preserving the book text."""
 
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
     start_pattern = re.compile(
         r"\*\*\*\s*START OF (?:THE|THIS) PROJECT GUTENBERG EBOOK.*?\*\*\*",
-        re.IGNORECASE
+        re.IGNORECASE,
     )
 
     end_pattern = re.compile(
-        r"\*\*\*\s*END OF (?:THE|THIS) PROJECT GUTENBERG EBOOK.*?\*\*\*",
-        re.IGNORECASE
+        r"\*\*\*\s*END OF (?:THE|THIS) PROJECT GUTENBERG EBOOK.*?\*\*\*", re.IGNORECASE
     )
 
     start_match = start_pattern.search(text)
@@ -104,44 +112,61 @@ def clean_book_text(text: str) -> str:
         raise ValueError("Project Gutenberg end marker was not found.")
 
     # Keep everything between the two markers.
-    cleaned_text = text[start_match.end():end_match.start()]
+    cleaned_text = text[start_match.end() : end_match.start()]
 
     return cleaned_text.strip()
 
 
+def _remove_contents_entries(
+    text: str, headings: list[re.Match[str]]
+) -> list[re.Match[str]]:
+    """Skip a compact heading sequence that repeats after a contents page."""
+    if len(headings) < 2 or not _CONTENTS_HEADING.search(text, 0, headings[0].start()):
+        return headings
+
+    first_entry = text[headings[0].end() : headings[1].start()]
+    if len(first_entry.split()) > 50:
+        return headings
+
+    keys = [
+        (heading["kind"].casefold(), " ".join(heading["number"].casefold().split()))
+        for heading in headings
+    ]
+    # A table of contents repeats at the start of the body. Compare the entire
+    # prefix so chapter numbering that restarts in later parts stays intact.
+    for index in range(1, len(headings) // 2 + 1):
+        if keys[:index] != keys[index : 2 * index]:
+            continue
+        entries = [
+            text[current.end() : following.start()]
+            for current, following in pairwise(headings[:index])
+        ]
+        if all(len(entry.split()) <= 50 for entry in entries):
+            return headings[index:]
+    return headings
+
+
 def identify_chapters(text: str) -> list[dict]:
-    """Identify chapter headings and split the text into chapters."""
+    """Split a book into chapters, acts, or staves, or offer its full text."""
+    text = text.strip()
+    if not text:
+        raise ValueError("There is no book text to narrate.")
 
-    pattern = re.compile(
-        r"^\s*CHAPTER\s+([IVXLCDM]+|\d+)\.?\s*\]?\s*$",
-        re.IGNORECASE | re.MULTILINE
-    )
+    headings = _remove_contents_entries(text, list(_SECTION_HEADING.finditer(text)))
+    if not headings:
+        return [{"number": 1, "heading": "Full text", "text": text}]
 
-    matches = list(pattern.finditer(text))
-
-    if not matches:
-        raise ValueError("No chapter headings were found.")
-
-    chapters = []
-
-    for index, match in enumerate(matches):
-        start = match.start()
-
-        if index + 1 < len(matches):
-            end = matches[index + 1].start()
-        else:
-            end = len(text)
-
-        chapter_text = text[start:end].strip()
-
-        chapters.append({
-            "number": index + 1,
-            "heading": match.group().strip().rstrip("]"),
-            "text": chapter_text,
-        })
-
-    return chapters
-
+    sections = []
+    for index, heading in enumerate(headings):
+        end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
+        sections.append(
+            {
+                "number": index + 1,
+                "heading": heading.group().strip().rstrip("]"),
+                "text": text[heading.start() : end].strip(),
+            }
+        )
+    return sections
 
 
 def prepare_chapter_for_narration(chapter: dict) -> str:
@@ -149,14 +174,9 @@ def prepare_chapter_for_narration(chapter: dict) -> str:
 
     text = chapter["text"]
 
-    # Remove the chapter heading.
-    text = re.sub(
-        r"^\s*CHAPTER\s+[IVXLCDM0-9]+\.?\s*\]?\s*",
-        "",
-        text,
-        count=1,
-        flags=re.IGNORECASE,
-    )
+    heading = _SECTION_HEADING.match(text)
+    if heading:
+        text = text[heading.end() :].lstrip()
 
     # Remove Gutenberg illustration descriptions.
     text = re.sub(
@@ -201,41 +221,47 @@ def prepare_chapter_for_narration(chapter: dict) -> str:
 
 
 def generate_chapter_audio(
-    chapter: dict,
-    output_path: str,
-    voice: str = "en-US-AriaNeural",
-    rate: int = 170,
+    chapter: dict, output_path: str | Path, rate: int = 170
 ) -> None:
-    """Generate spoken chapter audio using cross-platform Edge TTS."""
-
-    import edge_tts
-
+    """Write chapter narration to a WAV file using local eSpeak NG."""
     narration_text = prepare_chapter_for_narration(chapter)
-
     if not narration_text:
         raise ValueError("There is no text available to narrate.")
-
     if rate <= 0:
         raise ValueError("Speaking rate must be positive.")
 
-    # Convert the requested words-per-minute setting into
-    # a percentage adjustment from the default speaking rate.
-    percentage = round(((rate / 170) - 1) * 100)
-    rate_setting = f"{percentage:+d}%"
+    executable = shutil.which("espeak-ng")
+    if executable is None:
+        raise RuntimeError("Install eSpeak NG and make sure espeak-ng is on your PATH.")
 
-    async def generate():
-        communicate = edge_tts.Communicate(
-            narration_text,
-            voice,
-            rate=rate_setting,
-        )
-        await communicate.save(output_path)
+    command = [executable]
+    # The Windows MSI places the voice data next to the executable.
+    data_parent = Path(executable).parent
+    if (data_parent / "espeak-ng-data").is_dir():
+        command.append(f"--path={data_parent}")
+    command.extend(
+        ["--stdin", "-b", "1", "-v", "en-us", "-s", str(rate), "-w", str(output_path)]
+    )
 
     try:
-        asyncio.run(generate())
-
-    except Exception as error:
+        subprocess.run(
+            command,
+            input=narration_text.encode("utf-8"),
+            capture_output=True,
+            check=True,
+            timeout=NARRATION_TIMEOUT,
+        )
+    except FileNotFoundError as error:
         raise RuntimeError(
-            f"Audio generation failed: {error}"
+            "Install eSpeak NG and make sure espeak-ng is on your PATH."
         ) from error
+    except subprocess.TimeoutExpired as error:
+        raise RuntimeError(
+            "The speech engine timed out. Try a shorter section."
+        ) from error
+    except subprocess.CalledProcessError as error:
+        raise RuntimeError("eSpeak NG could not generate the narration.") from error
 
+    output = Path(output_path)
+    if not output.is_file() or output.stat().st_size <= 44:
+        raise RuntimeError("The speech engine did not produce playable audio.")
