@@ -110,6 +110,16 @@ BOOKSTORE_DEV_MODE=1 streamlit run app.py   # Git Bash, macOS, Linux
 
 Leave it **off** for the demo.
 
+### Set up offline read-aloud
+
+Install [eSpeak NG](https://github.com/espeak-ng/espeak-ng) to generate narration locally.
+
+- Windows — install the MSI from the [eSpeak NG releases](https://github.com/espeak-ng/espeak-ng/releases) and add the folder containing `espeak-ng.exe` to `PATH`.
+- macOS — run `brew install espeak-ng`.
+- Debian or Ubuntu — run `sudo apt install espeak-ng`.
+
+Start Streamlit after updating `PATH`. Choose **Read aloud** in the sidebar, pick a book and section, and select **Generate narration**. Bundled and previously downloaded texts work offline. A Gutenberg title outside the local cache needs an internet connection for the first download.
+
 ## 6. Demo
 
 The full walkthrough of all 13 use cases is in [docs/demo.md](docs/demo.md). For the store assistant (UC-05):

@@ -1,0 +1,267 @@
+"""Retrieve and cache book text for the Creative Read Aloud feature."""
+
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+from itertools import pairwise
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+from core.store import Store, StoreError
+
+GUTENBERG_URL = "https://www.gutenberg.org/ebooks/{ebook_id}.txt.utf-8"
+DOWNLOAD_TIMEOUT = 30
+NARRATION_TIMEOUT = 120
+_SECTION_HEADING = re.compile(
+    r"^[ \t]*(?P<kind>CHAPTER|ACT|STAVE)[ \t]+"
+    r"(?P<number>[IVXLCDM]+|\d+|THE[ \t]+LAST)"
+    r"(?:\.?[ \t]*\]?|[ \t]*:[^\n]+)[ \t]*$",
+    re.IGNORECASE | re.MULTILINE,
+)
+_CONTENTS_HEADING = re.compile(
+    r"^[ \t]*(?:TABLE OF )?CONTENTS\.?[ \t]*$", re.IGNORECASE | re.MULTILINE
+)
+
+
+def get_book_text(store: Store, book_id: str) -> str:
+    """Return a book's full text, downloading and caching it if necessary."""
+
+    # Confirm that the book exists in our bookstore.
+    book = store.get_book(book_id)
+    if book is None:
+        raise StoreError("Book not found")
+
+    # Check the local cache first.
+    saved_text = store.load_book_text(book_id)
+    if saved_text is not None:
+        return saved_text
+
+    # This retrieval method currently supports Project Gutenberg books.
+    match = re.fullmatch(r"gb(\d+)", book_id)
+    if match is None:
+        raise StoreError("This book does not have a supported Project Gutenberg ID")
+
+    ebook_id = match.group(1)
+    url = GUTENBERG_URL.format(ebook_id=ebook_id)
+
+    request = Request(
+        url,
+        headers={"User-Agent": "SmartBookstore/1.0"},
+    )
+
+    try:
+        with urlopen(request, timeout=DOWNLOAD_TIMEOUT) as response:
+            raw_text = response.read()
+
+    except HTTPError as error:
+        if error.code == 404:
+            raise StoreError(
+                "The book's text could not be found on Project Gutenberg"
+            ) from error
+        raise StoreError(
+            f"Project Gutenberg returned an error ({error.code})"
+        ) from error
+
+    except (URLError, TimeoutError, OSError) as error:
+        raise StoreError(
+            "Could not connect to Project Gutenberg. Please try again."
+        ) from error
+
+    try:
+        text = raw_text.decode("utf-8-sig")
+    except UnicodeDecodeError as error:
+        raise StoreError("The retrieved book text is not valid UTF-8") from error
+
+    # Reject error pages or unexpected HTML responses.
+    if not text.strip() or "<html" in text[:1000].lower():
+        raise StoreError("Project Gutenberg did not return valid book text")
+
+    # Normalize line endings.
+    text = text.replace("\r\n", "\n").replace("\r", "\n").strip()
+
+    # Cache the downloaded text using Store.
+    store.save_book_text(book_id, text)
+
+    return text
+
+
+def clean_book_text(text: str) -> str:
+    """Remove Project Gutenberg boilerplate while preserving the book text."""
+
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    start_pattern = re.compile(
+        r"\*\*\*\s*START OF (?:THE|THIS) PROJECT GUTENBERG EBOOK.*?\*\*\*",
+        re.IGNORECASE,
+    )
+
+    end_pattern = re.compile(
+        r"\*\*\*\s*END OF (?:THE|THIS) PROJECT GUTENBERG EBOOK.*?\*\*\*", re.IGNORECASE
+    )
+
+    start_match = start_pattern.search(text)
+
+    if start_match is None:
+        raise ValueError("Project Gutenberg start marker was not found.")
+
+    end_match = end_pattern.search(text, start_match.end())
+
+    if end_match is None:
+        raise ValueError("Project Gutenberg end marker was not found.")
+
+    # Keep everything between the two markers.
+    cleaned_text = text[start_match.end() : end_match.start()]
+
+    return cleaned_text.strip()
+
+
+def _remove_contents_entries(
+    text: str, headings: list[re.Match[str]]
+) -> list[re.Match[str]]:
+    """Skip a compact heading sequence that repeats after a contents page."""
+    if len(headings) < 2 or not _CONTENTS_HEADING.search(text, 0, headings[0].start()):
+        return headings
+
+    first_entry = text[headings[0].end() : headings[1].start()]
+    if len(first_entry.split()) > 50:
+        return headings
+
+    keys = [
+        (heading["kind"].casefold(), " ".join(heading["number"].casefold().split()))
+        for heading in headings
+    ]
+    # A table of contents repeats at the start of the body. Compare the entire
+    # prefix so chapter numbering that restarts in later parts stays intact.
+    for index in range(1, len(headings) // 2 + 1):
+        if keys[:index] != keys[index : 2 * index]:
+            continue
+        entries = [
+            text[current.end() : following.start()]
+            for current, following in pairwise(headings[:index])
+        ]
+        if all(len(entry.split()) <= 50 for entry in entries):
+            return headings[index:]
+    return headings
+
+
+def identify_chapters(text: str) -> list[dict]:
+    """Split a book into chapters, acts, or staves, or offer its full text."""
+    text = text.strip()
+    if not text:
+        raise ValueError("There is no book text to narrate.")
+
+    headings = _remove_contents_entries(text, list(_SECTION_HEADING.finditer(text)))
+    if not headings:
+        return [{"number": 1, "heading": "Full text", "text": text}]
+
+    sections = []
+    for index, heading in enumerate(headings):
+        end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
+        sections.append(
+            {
+                "number": index + 1,
+                "heading": heading.group().strip().rstrip("]"),
+                "text": text[heading.start() : end].strip(),
+            }
+        )
+    return sections
+
+
+def prepare_chapter_for_narration(chapter: dict) -> str:
+    """Clean formatting that can cause unnatural pauses in narration."""
+
+    text = chapter["text"]
+
+    heading = _SECTION_HEADING.match(text)
+    if heading:
+        text = text[heading.end() :].lstrip()
+
+    # Remove Gutenberg illustration descriptions.
+    text = re.sub(
+        r"\[Illustration:.*?\]",
+        "",
+        text,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+
+    # Remove standalone illustration markers.
+    text = re.sub(
+        r"^\s*\[Illustration\]\s*$",
+        "",
+        text,
+        flags=re.IGNORECASE | re.MULTILINE,
+    )
+
+    # Remove leftover standalone closing brackets.
+    text = re.sub(
+        r"^\s*\]\s*$",
+        "",
+        text,
+        flags=re.MULTILINE,
+    )
+
+    # Join lines that were broken by book formatting.
+    text = re.sub(r"(?<![.!?;:])\n(?!\s*\n)", " ", text)
+
+    # Normalize paragraph breaks.
+    text = re.sub(r"\n\s*\n+", "\n\n", text)
+
+    # Remove excessive spaces and tabs.
+    text = re.sub(r"[ \t]+", " ", text)
+
+    # Remove spaces before punctuation.
+    text = re.sub(r"\s+([,.;:!?])", r"\1", text)
+
+    # Remove underscores used to mark italicized text in Gutenberg books.
+    text = text.replace("_", "")
+
+    return text.strip()
+
+
+def generate_chapter_audio(
+    chapter: dict, output_path: str | Path, rate: int = 170
+) -> None:
+    """Write chapter narration to a WAV file using local eSpeak NG."""
+    narration_text = prepare_chapter_for_narration(chapter)
+    if not narration_text:
+        raise ValueError("There is no text available to narrate.")
+    if rate <= 0:
+        raise ValueError("Speaking rate must be positive.")
+
+    executable = shutil.which("espeak-ng")
+    if executable is None:
+        raise RuntimeError("Install eSpeak NG and make sure espeak-ng is on your PATH.")
+
+    command = [executable]
+    # The Windows MSI places the voice data next to the executable.
+    data_parent = Path(executable).parent
+    if (data_parent / "espeak-ng-data").is_dir():
+        command.append(f"--path={data_parent}")
+    command.extend(
+        ["--stdin", "-b", "1", "-v", "en-us", "-s", str(rate), "-w", str(output_path)]
+    )
+
+    try:
+        subprocess.run(
+            command,
+            input=narration_text.encode("utf-8"),
+            capture_output=True,
+            check=True,
+            timeout=NARRATION_TIMEOUT,
+        )
+    except FileNotFoundError as error:
+        raise RuntimeError(
+            "Install eSpeak NG and make sure espeak-ng is on your PATH."
+        ) from error
+    except subprocess.TimeoutExpired as error:
+        raise RuntimeError(
+            "The speech engine timed out. Try a shorter section."
+        ) from error
+    except subprocess.CalledProcessError as error:
+        raise RuntimeError("eSpeak NG could not generate the narration.") from error
+
+    output = Path(output_path)
+    if not output.is_file() or output.stat().st_size <= 44:
+        raise RuntimeError("The speech engine did not produce playable audio.")

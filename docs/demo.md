@@ -32,7 +32,7 @@ Use a fresh demo copy of the seeded data and launch with `BOOKSTORE_DEV_MODE` un
 | UC-08 · Moderation | On a fresh `vc1` account, use three configured taboo words in one comment to show masking. Post three comments with four taboo words each. Show the warning count and verify that the third warning demotes VIP to RC and resets warnings and purchase totals. |
 | UC-09 · Add book | As `su1`, add a book with a cover and find it by title after the indexes rebuild. Try the same title and author again to demonstrate duplicate validation. |
 | UC-11 · Reports | Prepare two non-purchased titles with three ratings of 5 and three ratings of 1, respectively. Add a fourth matching rating to each during the walkthrough. Show the to-order and no-order lists and the finance totals as `su1`. |
-| UC-12 · Read aloud | Open a Gutenberg title and choose **Listen**. Select a chapter, play it, and change the playback speed. |
+| UC-12 · Read aloud | Open **Read aloud**, choose a bundled Gutenberg title, and select a section. Generate narration and play it. Change the narration speed and generate it again. See the [offline read-aloud setup](../README.md#set-up-offline-read-aloud). |
 | UC-13 · Register | Have the unenrolled teammate register with a fresh ID and the required samples. Log in as the new customer and confirm the starting balance is $0.00. |
 
 ## Integration points
