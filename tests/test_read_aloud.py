@@ -5,11 +5,13 @@ from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
+from streamlit.testing.v1 import AppTest
 
 from core import read_aloud
 from core.store import Store
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+PAGE = DATA_DIR.parent / "pages" / "9_Read_Aloud.py"
 
 
 def test_get_book_text_uses_bundled_cache(monkeypatch):
@@ -111,3 +113,34 @@ def test_generate_audio_reports_engine_failure(monkeypatch, tmp_path):
         read_aloud.generate_chapter_audio(
             {"text": "Read me aloud."}, tmp_path / "out.wav"
         )
+
+
+def test_read_aloud_replaces_audio_after_narrator_change(monkeypatch):
+    book = Store(DATA_DIR).get_book("gb1342")
+    monkeypatch.setattr(Store, "popular_books", lambda self: [book])
+    monkeypatch.setattr(
+        read_aloud,
+        "get_book_text",
+        lambda *_: (
+            "*** START OF THE PROJECT GUTENBERG EBOOK ***\n"
+            "Read me aloud.\n*** END OF THE PROJECT GUTENBERG EBOOK ***"
+        ),
+    )
+    synthesize = Mock(
+        side_effect=lambda text, output, *_: output.write_bytes(b"RIFF" + bytes(64))
+    )
+    monkeypatch.setattr(read_aloud, "_generate_kokoro_audio", synthesize)
+
+    app = AppTest.from_file(str(PAGE)).run()
+    assert app.selectbox[2].value == "heart"
+    app.button[0].click().run()
+    assert app.get("audio")
+
+    app.selectbox[2].select("emma").run()
+    assert not app.get("audio")
+    app.select_slider[0].set_value(190).run()
+    app.button[0].click().run()
+
+    assert not app.exception
+    assert app.get("audio")
+    assert synthesize.call_args.args[2:] == (190, 21, "gb")

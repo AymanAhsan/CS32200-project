@@ -121,13 +121,11 @@ Leave it **off** for the demo.
 
 ### Set up offline read-aloud
 
-Install [eSpeak NG](https://github.com/espeak-ng/espeak-ng) to generate narration locally.
+1. In the project's virtual environment, run `python -m pip install -r requirements.txt`.
+2. Download the [Kokoro model archive](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2) and extract it into the project's `models/` directory. The model file should be at `models/kokoro-multi-lang-v1_0/model.onnx`. From the project root, you can run `python -m tarfile -e "path/to/kokoro-multi-lang-v1_0.tar.bz2" models`.
+3. In Streamlit, choose **Read aloud**, pick a book and section, then select a **Narrator** and **Narration speed**. Select **Generate narration** to play the result. Kokoro shows speed relative to each voice's normal pace.
 
-- Windows — install the MSI from the [eSpeak NG releases](https://github.com/espeak-ng/espeak-ng/releases). Read Aloud checks `PATH`, the active Python environment's `eSpeak NG` folder, and the standard Program Files locations for `espeak-ng.exe`. For a custom install location, add its folder to `PATH` and restart Streamlit from a new terminal.
-- macOS — run `brew install espeak-ng`.
-- Debian or Ubuntu — run `sudo apt install espeak-ng`.
-
-In Streamlit, choose **Read aloud** in the sidebar, pick a book and section, and select **Generate narration**. Bundled and previously downloaded texts work offline. A Gutenberg title outside the local cache needs an internet connection for the first download.
+Kokoro narrates bundled or cached books offline after setup. A Gutenberg title outside the local cache needs internet access for its first download. The **Basic (eSpeak NG)** option uses an existing [eSpeak NG installation](https://github.com/espeak-ng/espeak-ng/releases) and does not need the Kokoro model.
 
 ## 6. Demo
 

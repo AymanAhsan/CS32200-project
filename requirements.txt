@@ -20,4 +20,4 @@ transformers
 Pillow
 
 # Text-to-speech audio generation for Creative Read Aloud
-edge-tts
+sherpa-onnx>=1.13,<2  # Keep phonemization for words outside the bundled lexicon.

@@ -12,11 +12,24 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from core.config import ROOT_DIR
 from core.store import Store, StoreError
 
 GUTENBERG_URL = "https://www.gutenberg.org/ebooks/{ebook_id}.txt.utf-8"
 DOWNLOAD_TIMEOUT = 30
 NARRATION_TIMEOUT = 120
+DEFAULT_NARRATION_RATE = 170
+DEFAULT_NARRATOR = "heart"
+BASIC_NARRATOR = "espeak"
+NARRATORS = {
+    DEFAULT_NARRATOR: ("Heart (American English)", 3, "us"),
+    "bella": ("Bella (American English)", 2, "us"),
+    "michael": ("Michael (American English)", 16, "us"),
+    "emma": ("Emma (British English)", 21, "gb"),
+    "george": ("George (British English)", 26, "gb"),
+    BASIC_NARRATOR: ("Basic (eSpeak NG)", None, "us"),
+}
+_KOKORO_DIR = ROOT_DIR / "models" / "kokoro-multi-lang-v1_0"
 _SECTION_HEADING = re.compile(
     r"^[ \t]*(?P<kind>CHAPTER|ACT|STAVE)[ \t]+"
     r"(?P<number>[IVXLCDM]+|\d+|THE[ \t]+LAST)"
@@ -239,16 +252,57 @@ def _find_espeak_ng() -> str | None:
     return None
 
 
-def generate_chapter_audio(
-    chapter: dict, output_path: str | Path, rate: int = 170
+def _generate_kokoro_audio(
+    text: str, output_path: Path, rate: int, speaker: int, dialect: str
 ) -> None:
-    """Write chapter narration to a WAV file using local eSpeak NG."""
-    narration_text = prepare_chapter_for_narration(chapter)
-    if not narration_text:
-        raise ValueError("There is no text available to narrate.")
-    if rate <= 0:
-        raise ValueError("Speaking rate must be positive.")
+    try:
+        import sherpa_onnx
+        import soundfile
+    except ImportError as error:
+        raise RuntimeError(
+            "Install the read-aloud dependencies from requirements.txt."
+        ) from error
 
+    model = _KOKORO_DIR / "model.onnx"
+    voices = _KOKORO_DIR / "voices.bin"
+    tokens = _KOKORO_DIR / "tokens.txt"
+    phoneme_data = _KOKORO_DIR / "espeak-ng-data"
+    lexicon = _KOKORO_DIR / f"lexicon-{dialect}-en.txt"
+    if (
+        not all(path.is_file() for path in (model, voices, tokens, lexicon))
+        or not phoneme_data.is_dir()
+    ):
+        raise RuntimeError(
+            "Install the Kokoro model using the Read Aloud setup in README.md."
+        )
+
+    config = sherpa_onnx.OfflineTtsConfig(
+        model=sherpa_onnx.OfflineTtsModelConfig(
+            kokoro=sherpa_onnx.OfflineTtsKokoroModelConfig(
+                model=str(model),
+                voices=str(voices),
+                tokens=str(tokens),
+                lexicon=str(lexicon),
+                data_dir=str(phoneme_data),
+                lang="en-GB-x-rp" if dialect == "gb" else "en-us",
+            ),
+            num_threads=2,
+        ),
+        max_num_sentences=1,
+    )
+    if not config.validate():
+        raise RuntimeError(
+            "Kokoro could not load its model files. Check the Read Aloud setup."
+        )
+
+    engine = sherpa_onnx.OfflineTts(config)
+    audio = engine.generate(text, sid=speaker, speed=rate / DEFAULT_NARRATION_RATE)
+    if not len(audio.samples):
+        raise RuntimeError("Kokoro did not produce playable audio.")
+    soundfile.write(output_path, audio.samples, audio.sample_rate, subtype="PCM_16")
+
+
+def _generate_espeak_audio(narration_text: str, output_path: Path, rate: int) -> None:
     executable = _find_espeak_ng()
     if executable is None:
         raise RuntimeError("Install eSpeak NG and make sure espeak-ng is on your PATH.")
@@ -281,6 +335,29 @@ def generate_chapter_audio(
     except subprocess.CalledProcessError as error:
         raise RuntimeError("eSpeak NG could not generate the narration.") from error
 
+
+def generate_chapter_audio(
+    chapter: dict,
+    output_path: str | Path,
+    rate: int = DEFAULT_NARRATION_RATE,
+    *,
+    narrator: str = BASIC_NARRATOR,
+) -> None:
+    """Write chapter narration to a WAV file using the selected local voice."""
+    narration_text = prepare_chapter_for_narration(chapter)
+    if not narration_text:
+        raise ValueError("There is no text available to narrate.")
+    if rate <= 0:
+        raise ValueError("Speaking rate must be positive.")
+    if narrator not in NARRATORS:
+        raise ValueError("Choose an available narrator.")
+
+    _, speaker, dialect = NARRATORS[narrator]
     output = Path(output_path)
+    if speaker is None:
+        _generate_espeak_audio(narration_text, output, rate)
+    else:
+        _generate_kokoro_audio(narration_text, output, rate, speaker, dialect)
+
     if not output.is_file() or output.stat().st_size <= 44:
         raise RuntimeError("The speech engine did not produce playable audio.")

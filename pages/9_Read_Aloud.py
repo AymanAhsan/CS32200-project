@@ -6,6 +6,10 @@ from pathlib import Path
 import streamlit as st
 
 from core.read_aloud import (
+    BASIC_NARRATOR,
+    DEFAULT_NARRATION_RATE,
+    DEFAULT_NARRATOR,
+    NARRATORS,
     clean_book_text,
     generate_chapter_audio,
     get_book_text,
@@ -63,18 +67,30 @@ def main() -> None:
 
     selected_chapter = chapters[chapter_index]
 
-    # Let the reader adjust narration speed.
-    speed = st.select_slider(
+    voice_column, speed_column = st.columns(2)
+    narrator = voice_column.selectbox(
+        "Narrator",
+        options=list(NARRATORS),
+        index=list(NARRATORS).index(DEFAULT_NARRATOR),
+        format_func=lambda voice: NARRATORS[voice][0],
+    )
+    speed = speed_column.select_slider(
         "Narration speed",
         options=[130, 150, 170, 190, 210],
-        value=170,
-        format_func=lambda value: f"{value} words/min",
+        value=DEFAULT_NARRATION_RATE,
+        format_func=lambda value: (
+            f"{value} words/min"
+            if narrator == BASIC_NARRATOR
+            else f"{value / DEFAULT_NARRATION_RATE:.0%}"
+        ),
+        key="read_aloud_speed",
     )
 
     audio_selection = (
         selected_book_id,
         selected_chapter["number"],
         speed,
+        narrator,
     )
 
     # Generate WAV audio when requested.
@@ -88,6 +104,7 @@ def main() -> None:
                         selected_chapter,
                         wav_path,
                         rate=speed,
+                        narrator=narrator,
                     )
 
                     audio_bytes = wav_path.read_bytes()
