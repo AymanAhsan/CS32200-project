@@ -5,6 +5,7 @@ from io import BytesIO
 import streamlit as st
 from PIL import Image
 
+from core.search.combine import combine
 from core.search.keyword import KeywordSearch
 from core.search.picture import PictureSearch
 from core.session import add_to_cart
@@ -23,28 +24,10 @@ mode = st.radio(
 
 
 def combined_search(query, image):
-    """Combine keyword and picture rankings."""
+    """Keyword and picture scores, each scaled to a best of 1, then added."""
     keyword_results = KeywordSearch(store).search(query, limit=20)
-
     picture_results = PictureSearch(store).search(image, limit=20)
-
-    scores = {}
-    books = {}
-
-    for results in [keyword_results, picture_results]:
-        for rank, (book, _) in enumerate(results, start=1):
-            book_id = book.book_id
-            books[book_id] = book
-
-            scores[book_id] = scores.get(book_id, 0) + 1 / (60 + rank)
-
-    ranked = sorted(
-        scores,
-        key=scores.get,
-        reverse=True,
-    )
-
-    return [(books[book_id], scores[book_id]) for book_id in ranked[:20]]
+    return combine(keyword_results, picture_results, limit=20)
 
 
 with st.form("book_search"):
