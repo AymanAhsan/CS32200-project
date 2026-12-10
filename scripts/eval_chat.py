@@ -110,7 +110,7 @@ CASES = [
         ("4 customer", "four customer", "4 accounts", "four accounts"),
         forbid=("5 customer", "five customer"),
     ),
-    # Catalogue books (answered from the catalogue facts in the prompt)
+    # Catalogue books
     Case(
         None,
         "What are the cheapest books?",
@@ -120,7 +120,9 @@ CASES = [
         required=True,
     ),
     Case(None, "Who wrote Frankenstein?", ("shelley",), forbid=("stoker",)),
-    Case(None, "Who wrote Emma?", ("austen",)),
+    Case(None, "Who wrote Emma?", ("austen",), route="CATALOGUE"),
+    Case(None, "Who wrote Hamlet?", ("shakespeare",), route="CATALOGUE"),
+    Case(None, "Who wrote War and Peace?", ("tolstoy",), route="CATALOGUE"),
     Case(None, "How much does Moby Dick cost?", ("12.99",), honest_ok=False),
     Case(
         None,
@@ -145,10 +147,8 @@ CASES = [
         ("sherlock", "holmes", "doyle", "collins", "poe", "christie"),
     ),
     # General knowledge (should go to the LLM)
-    Case(None, "Who wrote Hamlet?", ("shakespeare",), route="LLM"),
     Case(None, "What is 2 + 2?", ("4", "four"), route="LLM"),
     Case(None, "What is the capital of France?", ("paris",), route="LLM"),
-    Case(None, "Who wrote War and Peace?", ("tolstoy",), route="LLM"),
     Case(
         None,
         "Who wrote Pather Panchali?",

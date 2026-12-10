@@ -19,8 +19,8 @@ store = Store()
 user = current_user(store)
 role = user.role if user else VS
 st.caption(
-    f"Chatting as a {ROLE_NAMES[role]}. Answers about the store come from local "
-    "store documents; everything runs on this computer."
+    f"Chatting as a {ROLE_NAMES[role]}. The assistant can use the catalogue "
+    "and local store documents."
 )
 
 history = st.session_state.setdefault("chat_history", {})

@@ -25,11 +25,15 @@ from core.auth.service import AuthService
 from core.store import Store
 
 
-def read_folder(folder: str | None, extensions: frozenset[str]) -> list[bytes]:
+def read_folder(folder: str | Path | None, extensions: frozenset[str]) -> list[bytes]:
     if not folder:
         return []
     paths = sorted(Path(folder).iterdir())
-    return [p.read_bytes() for p in paths if p.suffix.lower().lstrip(".") in extensions]
+    return [
+        p.read_bytes()
+        for p in paths
+        if p.is_file() and p.suffix.lower().lstrip(".") in extensions
+    ]
 
 
 def main() -> int:

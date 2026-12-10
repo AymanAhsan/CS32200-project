@@ -62,5 +62,5 @@ def test_every_case_is_well_formed():
     assert len(eval_chat.CASES) >= 20
     for case in eval_chat.CASES:
         assert case.question.strip()
-        assert case.route in (None, "RAG", "LLM")
+        assert case.route in (None, "CATALOGUE", "RAG", "LLM")
         assert all(word == word.lower() for word in case.expect + case.forbid)

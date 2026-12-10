@@ -3,7 +3,8 @@
 1. ``Store.load_context`` decides what the asker's role may see. Nothing else
    about accounts, orders or finances ever reaches the prompt, so access control
    is enforced in code, not by the LLM.
-2. The question is matched against the store documents the role may read.
+2. Author questions with an exact catalogue title are answered from that entry.
+   Other questions are matched against the store documents the role may read.
    If the best match scores at least ``RAG_THRESHOLD`` the answer is built from
    those chunks and labelled as RAG; otherwise the LLM answers on its own.
 3. The answer is saved with ``Store.save_chat`` and returned with its label.
@@ -24,6 +25,7 @@ log = logging.getLogger(__name__)
 
 RAG_LABEL = "(answered via RAG from local store documents)"
 LLM_LABEL = "(answered by the LLM, not from local documents)"
+CATALOGUE_LABEL = "(answered from the catalogue)"
 INDEX_MISSING = (
     "Store documents are not indexed, so this answer does not use them. "
     "Run `python -m core.chat.rag` to index them."
@@ -53,10 +55,10 @@ ROLE_NAMES = {
 @dataclass
 class Answer:
     text: str
-    label: str = ""  # RAG_LABEL, LLM_LABEL, or "" when the assistant is down
-    answered_via: str | None = None  # "RAG" | "LLM" | None
+    label: str = ""
+    answered_via: str | None = None  # CATALOGUE | RAG | LLM
     top_score: float = 0.0
-    sources: list[str] = field(default_factory=list)  # titles of the documents used
+    sources: list[str] = field(default_factory=list)
     notice: str | None = None  # a problem worth showing beside the answer
 
 
@@ -75,6 +77,26 @@ class ChatRouter:
             return None
         context = self.store.load_context(user)
         role = context["role"]
+        book = catalogue_author_match(question, context.get("books", []))
+        if book is not None:
+            text = f"The author of {book.title} is {book.author}."
+            self.store.save_chat(
+                m.ChatMessage(
+                    user_id=user.user_id if user else None,
+                    role_at_time=role,
+                    question=question,
+                    answer=text,
+                    answered_via="CATALOGUE",
+                    catalogue_book_id=book.book_id,
+                )
+            )
+            return Answer(
+                text=text,
+                label=CATALOGUE_LABEL,
+                answered_via="CATALOGUE",
+                sources=[book.title],
+            )
+
         notice = None
         try:
             hits = self.rag.retrieve(question, context["documents"])
@@ -124,6 +146,23 @@ class ChatRouter:
             sources=list(dict.fromkeys(h.title for h in used)),
             notice=notice,
         )
+
+
+def catalogue_author_match(question: str, books: list[m.Book]) -> m.Book | None:
+    """Find a single catalogue entry for a direct author question."""
+    match = re.fullmatch(
+        r"(?:who\s+wrote|(?:who\s+is|who['’]?s|whose)\s+the\s+author\s+of"
+        r"|(?:the\s+)?author\s+of)\s+(.+)",
+        question,
+        re.IGNORECASE,
+    )
+    if match is None:
+        return None
+    title_words = re.findall(r"\w+", match[1].casefold())
+    matches = [
+        book for book in books if re.findall(r"\w+", book.title.casefold()) == title_words
+    ]
+    return matches[0] if len(matches) == 1 and matches[0].author.strip() else None
 
 
 # --- Prompt -------------------------------------------------------------------

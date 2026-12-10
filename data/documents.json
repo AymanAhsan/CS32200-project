@@ -1,0 +1,50 @@
+[
+  {
+    "doc_id": "faq",
+    "title": "Frequently asked questions",
+    "file_path": "rag/faq.txt",
+    "min_role": "VS"
+  },
+  {
+    "doc_id": "hours",
+    "title": "Store hours",
+    "file_path": "rag/hours.txt",
+    "min_role": "VS"
+  },
+  {
+    "doc_id": "location",
+    "title": "Location and contact",
+    "file_path": "rag/location.txt",
+    "min_role": "VS"
+  },
+  {
+    "doc_id": "manager_handbook",
+    "title": "Store manager handbook",
+    "file_path": "rag/manager_handbook.txt",
+    "min_role": "SU"
+  },
+  {
+    "doc_id": "membership",
+    "title": "Customer account guide",
+    "file_path": "rag/membership.txt",
+    "min_role": "RC"
+  },
+  {
+    "doc_id": "policies",
+    "title": "Store policies",
+    "file_path": "rag/policies.txt",
+    "min_role": "VS"
+  },
+  {
+    "doc_id": "team",
+    "title": "About the team",
+    "file_path": "rag/team.txt",
+    "min_role": "VS"
+  },
+  {
+    "doc_id": "vip_perks",
+    "title": "VIP perks",
+    "file_path": "rag/vip_perks.txt",
+    "min_role": "VC"
+  }
+]

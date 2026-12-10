@@ -378,6 +378,15 @@ class Store:
 
     # --- Face and voice samples -----------------------------------------------
 
+    def copy_unknown_biometrics(self, destination: Store) -> None:
+        """Copy the existing unrecognized class into a fresh demo store."""
+        with self.locked():
+            for folder in ("faces", "voices"):
+                relative = f"{folder}/{config.UNKNOWN_LABEL}"
+                source = self.path(relative)
+                if source.is_dir():
+                    shutil.copytree(source, destination.path(relative))
+
     def save_samples(
         self, user_id: str, samples: Mapping[str, Iterable[tuple[bytes, str]]]
     ) -> list[m.BiometricSample]:

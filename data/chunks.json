@@ -1,0 +1,146 @@
+[
+  {
+    "doc_id": "faq",
+    "chunk_no": 0,
+    "text": "How do I create an account? Open the Register page, choose a user id, and record face photos and/or short voice clips. You then log in with your face, your voice, or both. No password is needed.",
+    "model_id": "nomic-embed-text"
+  },
+  {
+    "doc_id": "faq",
+    "chunk_no": 1,
+    "text": "Why can't I log in? Face and voice login need good lighting and a quiet room. A suspended account cannot log in until the store manager reopens it. Where do the books come from? The catalogue comes from Project Gutenberg, so every book is a classic in the public domain. The store manager can also add new books.",
+    "model_id": "nomic-embed-text"
+  },
+  {
+    "doc_id": "faq",
+    "chunk_no": 2,
+    "text": "Can the store read a book to me? Yes. Every book page has a Listen button, and the Read aloud page lets you choose a chapter and a reading speed. It is open to everyone, with or without an account.",
+    "model_id": "nomic-embed-text"
+  },
+  {
+    "doc_id": "faq",
+    "chunk_no": 3,
+    "text": "How are book recommendations chosen? Visitors see the most popular books. Registered customers see books by the same authors and in the same categories as the books they have viewed or bought.",
+    "model_id": "nomic-embed-text"
+  },
+  {
+    "doc_id": "faq",
+    "chunk_no": 4,
+    "text": "What happens if my balance is too low for a purchase? The purchase still goes through. You are charged the cost plus a $1.00 fine, and if your balance goes below $0 your account is suspended until the store manager reopens it. Can I return a book? No. All sales are final.",
+    "model_id": "nomic-embed-text"
+  },
+  {
+    "doc_id": "hours",
+    "chunk_no": 0,
+    "text": "The Smart Bookstore is open Monday to Friday from 9:00 AM to 8:00 PM, Saturday from 10:00 AM to 6:00 PM, and Sunday from 12:00 PM to 5:00 PM. The store is closed on New Year's Day, Thanksgiving Day and Christmas Day. On the day before a holiday the store closes at 4:00 PM.",
+    "model_id": "nomic-embed-text"
+  },
+  {
+    "doc_id": "hours",
+    "chunk_no": 1,
+    "text": "The online store and the store assistant are available 24 hours a day, every day. Orders placed online outside opening hours are processed the next time the store opens.",
+    "model_id": "nomic-embed-text"
+  },
+  {
+    "doc_id": "location",
+    "chunk_no": 0,
+    "text": "The Smart Bookstore is at 12 Lantern Lane, New York, NY. The nearest subway stop is a five-minute walk away, and there is a bike rack at the front door. The store is on the ground floor and is wheelchair accessible. Reading tables and free Wi-Fi are available to every visitor.",
+    "model_id": "nomic-embed-text"
+  },
+  {
+    "doc_id": "location",
+    "chunk_no": 1,
+    "text": "You can reach the store team at help@smartbookstore.example or by asking the store assistant in the app.",
+    "model_id": "nomic-embed-text"
+  },
+  {
+    "doc_id": "manager_handbook",
+    "chunk_no": 0,
+    "text": "The store manager (super-user) can add books, manage the banned-word list, view every account, deposit into any account and reopen suspended accounts.",
+    "model_id": "nomic-embed-text"
+  },
+  {
+    "doc_id": "manager_handbook",
+    "chunk_no": 1,
+    "text": "Every week, check the Reports page. The no-order list shows books with more than three ratings and an average below 2; stop ordering these. The to-order list shows books with more than three ratings and an average above 4; order more copies of these.",
+    "model_id": "nomic-embed-text"
+  },
+  {
+    "doc_id": "manager_handbook",
+    "chunk_no": 2,
+    "text": "The finance summary shows total sales, the number of orders and the fines collected. Fines are $1.00 each and are not counted in total sales.",
+    "model_id": "nomic-embed-text"
+  },
+  {
+    "doc_id": "membership",
+    "chunk_no": 0,
+    "text": "Your account page shows your balance, your status, your past orders and your warnings. You can deposit money into your own active account at any time; a deposit must be more than $0.",
+    "model_id": "nomic-embed-text"
+  },
+  {
+    "doc_id": "membership",
+    "chunk_no": 1,
+    "text": "If your account is suspended because of a negative balance, only the store manager can add money and reopen it, and the balance must be above $0 first. If it is suspended because of warnings, the store manager can reopen it at any balance and your warnings go back to zero.",
+    "model_id": "nomic-embed-text"
+  },
+  {
+    "doc_id": "membership",
+    "chunk_no": 2,
+    "text": "You become a VIP customer automatically after more than 3 purchases, or after paying more than $200 in total. The upgrade happens right after the purchase that qualifies you.",
+    "model_id": "nomic-embed-text"
+  },
+  {
+    "doc_id": "policies",
+    "chunk_no": 0,
+    "text": "Anyone can browse the catalogue, search for books by keyword or by picture, read ratings and comments, and use the read-aloud feature without an account. Buying books needs a registered account.",
+    "model_id": "nomic-embed-text"
+  },
+  {
+    "doc_id": "policies",
+    "chunk_no": 1,
+    "text": "Purchases are paid from your account balance. If the cost of a purchase is more than your balance, the purchase still goes through, the cost is deducted, and a $1.00 fine is added. If your balance becomes negative, your account is suspended until it is reopened.",
+    "model_id": "nomic-embed-text"
+  },
+  {
+    "doc_id": "policies",
+    "chunk_no": 2,
+    "text": "Every visitor and customer can rate a book from 1 to 5 stars and leave a comment. Comments are checked against a list of banned words. Up to three banned words are hidden with asterisks. A comment with more than three banned words is blocked, and a registered author receives a warning.",
+    "model_id": "nomic-embed-text"
+  },
+  {
+    "doc_id": "policies",
+    "chunk_no": 3,
+    "text": "A registered customer with more than two warnings is suspended. A VIP customer with more than two warnings loses VIP status and goes back to being a registered customer. All sales are final. Contact the store manager if you believe a charge or a warning was made in error.",
+    "model_id": "nomic-embed-text"
+  },
+  {
+    "doc_id": "team",
+    "chunk_no": 0,
+    "text": "The Smart Bookstore was built by Team Lantern for CS 32200 (Software Engineering) at the City College of New York.",
+    "model_id": "nomic-embed-text"
+  },
+  {
+    "doc_id": "team",
+    "chunk_no": 1,
+    "text": "The team members are Ayman, Mayesha, Tasfia, Tasnuva and Yara. The app is written in Python with Streamlit and runs entirely on a local computer. The store assistant uses a free local language model through Ollama, so no question leaves the computer.",
+    "model_id": "nomic-embed-text"
+  },
+  {
+    "doc_id": "vip_perks",
+    "chunk_no": 0,
+    "text": "VIP customers get 10% off every purchase. The discount is applied before your balance is checked, so if the discounted cost fits in your balance there is no $1 fine.",
+    "model_id": "nomic-embed-text"
+  },
+  {
+    "doc_id": "vip_perks",
+    "chunk_no": 1,
+    "text": "In the physical store, the reading corner by the window is reserved for VIP customers on weekends, and VIP customers can ask staff to hold a book for up to three days.",
+    "model_id": "nomic-embed-text"
+  },
+  {
+    "doc_id": "vip_perks",
+    "chunk_no": 2,
+    "text": "VIP status is kept as long as the account stays in good standing. A VIP customer with more than two warnings is moved back to a registered customer, and their warnings, purchase count and total paid start again from zero.",
+    "model_id": "nomic-embed-text"
+  }
+]

@@ -10,6 +10,7 @@ from core import models as m
 from core.chat.llm import UNAVAILABLE, LLMUnavailable
 from core.chat.rag import RAG, RAGIndexError, Retrieved
 from core.chat.router import (
+    CATALOGUE_LABEL,
     INDEX_MISSING,
     LLM_LABEL,
     RAG_LABEL,
@@ -282,6 +283,33 @@ def test_page_shows_answer_with_its_label(page):
     assert not app.exception
     assert "We open at 9 AM." in [md.value for md in app.markdown]
     assert any(RAG_LABEL in c.value for c in app.caption)
+
+
+def test_page_credits_the_catalogue_for_an_author_lookup(page):
+    title = "A Christmas Carol in Prose; Being a Ghost Story of Christmas"
+    store = Store()
+    store.save_book(
+        {
+            "book_id": "carol",
+            "title": title,
+            "author": "Charles Dickens",
+            "category": "literature",
+            "price": 12,
+        }
+    )
+    app, replies = page
+    replies["fail"] = True
+    app.run()
+    app.chat_input[0].set_value(f"whose the author of **{title}**").run()
+
+    assert not app.exception
+    assert f"The author of {title} is Charles Dickens." in [
+        message.value for message in app.markdown
+    ]
+    assert f"{CATALOGUE_LABEL} · {title}" in [caption.value for caption in app.caption]
+    chat = store.load("chats")[-1]
+    assert chat.answered_via == "CATALOGUE"
+    assert chat.catalogue_book_id == "carol"
 
 
 def test_page_shows_unavailable_message_when_ollama_is_down(page):

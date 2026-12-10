@@ -184,13 +184,14 @@ class ChatMessage:
     role_at_time: str
     question: str
     answer: str
-    answered_via: str  # RAG | LLM
+    answered_via: str  # CATALOGUE | RAG | LLM
     top_score: float = 0.0
     # Each entry: {"doc_id": str, "chunk_no": int, "similarity": float}
     retrieved: list[dict] = field(default_factory=list)
     model_id: str | None = None  # model that generated the answer
     time: datetime = field(default_factory=now)
     message_id: str = field(default_factory=lambda: new_id("m"))
+    catalogue_book_id: str | None = None
 
 
 @dataclass
