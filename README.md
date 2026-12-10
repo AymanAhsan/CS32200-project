@@ -212,6 +212,7 @@ core/
   read_aloud.py        book sections and offline narration (UC-12)
   search/keyword.py    BM25 keyword search
   search/picture.py    CLIP picture search over covers
+  search/combine.py    merge keyword and picture scores
   auth/                face and voice login and registration
 data/                  JSON records, covers, store documents (rag/*.txt)
 scripts/               seed_users, seed_demo, clear_accounts, fetch_books,
