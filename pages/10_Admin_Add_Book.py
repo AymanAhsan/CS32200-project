@@ -115,8 +115,8 @@ if submitted:
                     "figures": [prepare_image(image) for image in figures],
                 }
             )
-
-            st.success(f"'{book.title}' was successfully added!")
-
         except (StoreError, ValueError) as error:
             st.error(str(error))
+        else:
+            st.session_state["catalog_added_book_id"] = book.book_id
+            st.switch_page("pages/1_Browse.py")

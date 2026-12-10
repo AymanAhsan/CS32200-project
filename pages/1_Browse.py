@@ -13,17 +13,26 @@ catalog = Catalog(store)
 st.title("Browse Books")
 st.write("Explore our collection and discover your next book.")
 
+added_book_id = st.session_state.pop("catalog_added_book_id", None)
+if added_book_id is not None:
+    for key in ("browse_category", "browse_author", "browse_year"):
+        st.session_state[key] = "All"
+
 # Filter options
 col1, col2, col3 = st.columns(3)
 
 with col1:
-    category = st.selectbox("Category", ["All"] + catalog.categories())
+    category = st.selectbox(
+        "Category", ["All"] + catalog.categories(), key="browse_category"
+    )
 
 with col2:
-    author = st.selectbox("Author", ["All"] + catalog.authors())
+    author = st.selectbox("Author", ["All"] + catalog.authors(), key="browse_author")
 
 with col3:
-    year = st.selectbox("Publication year", ["All"] + catalog.years())
+    year = st.selectbox(
+        "Publication year", ["All"] + catalog.years(), key="browse_year"
+    )
 
 # Retrieve matching books
 books = catalog.browse(
@@ -31,6 +40,13 @@ books = catalog.browse(
     author=None if author == "All" else author,
     year=None if year == "All" else year,
 )
+
+if added_book_id is not None:
+    for index, book in enumerate(books):
+        if book.book_id == added_book_id:
+            books.insert(0, books.pop(index))
+            st.success(f"'{book.title}' was successfully added!")
+            break
 
 st.caption(f"{len(books)} books found")
 
